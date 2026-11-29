@@ -371,10 +371,9 @@ async function handleAuthSubmit(e) {
         await checkAuth();
       } else {
         authMessage(
-          "이메일 인증을 완료한 후 로그인해주세요.\n" +
-          "로그인 후 닉네임과 초대 코드를 다시 입력해야 합니다.",
-          true
-        );
+  "이메일 인증을 완료한 후 로그인해 주세요.",
+  true
+);
       }
 
     } else {
