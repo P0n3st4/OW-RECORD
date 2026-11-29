@@ -2070,3 +2070,46 @@ function renderUpdates() {
     </p>
   `;
 }
+// ========================================
+// 경기 기록 페이지 복구
+// ========================================
+
+function renderHistory() {
+  content.innerHTML = `
+    ${heading(
+      "경기 기록",
+      "등록된 경쟁전 경기 기록을 확인하세요."
+    )}
+
+    ${filterHTML()}
+
+    <section class="panel">
+
+      <div class="panel-heading">
+        <h3>전체 경기 기록</h3>
+        <small>${matches().length}경기</small>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>날짜</th>
+              <th>결과</th>
+              <th>포지션</th>
+              <th>전장</th>
+              <th>플레이 영웅</th>
+              <th>플레이 시간</th>
+              <th>관리</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${historyRows(matches(), true)}
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+  `;
+}
