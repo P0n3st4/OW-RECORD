@@ -1299,9 +1299,13 @@ function navigate(page) {
       break;
 
     case "settings":
-      renderSettings();
-      break;
+  renderSettings();
+  break;
 
+case "updates":
+  renderUpdates();
+  break;
+      
     case "users":
   renderUsers();
   break;
@@ -1892,3 +1896,60 @@ document.addEventListener("click", e => {
 
   renderMember(button.dataset.member);
 });
+// 업데이트 로드맵
+function renderUpdates() {
+  content.innerHTML = `
+    ${heading(
+      "업데이트 로드맵",
+      "OW-RECORD의 업데이트 예정 사항을 확인하세요."
+    )}
+
+    <section class="panel">
+      <div class="panel-heading">
+        <h3 class="accent">업데이트 예정</h3>
+      </div>
+
+      <div style="line-height:2.5;">
+        <div>○ 다른 이용자의 상세 전적 열람</div>
+        <div>○ 경기 기록 내 영웅 및 전장 이미지</div>
+        <div>○ 미등록 전장 이미지 추가</div>
+        <div>○ 경쟁전 전장 목록 및 명칭 정리</div>
+        <div>○ 경쟁전 티어 기록</div>
+        <div>○ 영웅 밴 기록</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <h3>장기 개발 계획</h3>
+      </div>
+
+      <div style="line-height:2.5;">
+        <div>○ 스크린샷을 통한 전적 자동 등록</div>
+        <div>○ 화면 공유를 통한 실시간 전적 인식</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <h3>업데이트 내역</h3>
+      </div>
+
+      <div style="color:var(--muted);margin-bottom:12px;">
+        2026.11.29
+      </div>
+
+      <div style="line-height:2.5;">
+        <div><span class="win">✓</span> OW-RECORD 사이트 제작</div>
+        <div><span class="win">✓</span> 전적 등록 및 통계 기능 구현</div>
+        <div><span class="win">✓</span> 영웅 및 전장 이미지 적용</div>
+        <div><span class="win">✓</span> 맵별 통계 카드 추가</div>
+        <div><span class="win">✓</span> 업데이트 로드맵 추가</div>
+      </div>
+    </section>
+
+    <p style="color:var(--muted);font-size:12px;">
+      업데이트 일정 및 내용은 변경될 수 있습니다.
+    </p>
+  `;
+}
