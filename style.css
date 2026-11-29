@@ -1,0 +1,739 @@
+
+/* =========================
+   01. 테마 색상
+========================= */
+
+:root {
+  --bg: #111318;
+  --sidebar: #191c24;
+  --panel: #20242e;
+  --hover: #292e3a;
+  --input: #191c24;
+  --line: #333842;
+
+  --text: #edf0f7;
+  --muted: #939bad;
+  --accent: #a3a9fb;
+
+  --win: #79b6fb;
+  --loss: #f18a96;
+  --draw: #939bad;
+
+  --radius: 12px;
+  --sidebar-width: 230px;
+
+  color-scheme: dark;
+}
+
+/* 라이트 모드 */
+
+html[data-theme="light"] {
+  --bg: #f4f6fa;
+  --sidebar: #ffffff;
+  --panel: #ffffff;
+  --hover: #eef0f7;
+  --input: #f7f8fb;
+  --line: #e0e4eb;
+
+  --text: #222b3c;
+  --muted: #788295;
+  --accent: #6269b5;
+
+  --win: #4b83d1;
+  --loss: #d96376;
+  --draw: #939bad;
+
+  color-scheme: light;
+}
+
+
+/* =========================
+   02. 기본 설정
+========================= */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, "Malgun Gothic", sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 9px 14px;
+  transition: background .15s, border-color .15s;
+}
+
+button:hover {
+  background: var(--hover);
+  border-color: var(--accent);
+}
+
+input, select, textarea {
+  color: var(--text);
+  background: var(--input);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 10px 12px;
+  outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+}
+
+.accent {
+  color: var(--accent);
+}
+
+.win {
+  color: var(--win);
+}
+
+.loss {
+  color: var(--loss);
+}
+
+.draw {
+  color: var(--draw);
+}
+
+
+/* =========================
+   03. 왼쪽 사이드바
+========================= */
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+
+  width: var(--sidebar-width);
+  background: var(--sidebar);
+  border-right: 1px solid var(--line);
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 28px 16px 20px;
+  overflow-y: auto;
+}
+
+.logo {
+  padding: 0 12px 30px;
+}
+
+.logo h1 {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -1px;
+  color: var(--accent);
+}
+
+.logo span {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 1.5px;
+}
+
+.menu-label {
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  padding: 20px 12px 9px;
+}
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-item {
+  width: 100%;
+  padding: 12px 14px;
+  text-align: left;
+
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--muted);
+}
+
+.nav-item:hover {
+  background: var(--hover);
+  color: var(--text);
+  border-color: transparent;
+}
+
+.nav-item.active {
+  background: var(--hover);
+  color: var(--accent);
+  border-left: 3px solid var(--accent);
+  font-weight: bold;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 30px 12px 0;
+}
+
+.sidebar-footer span {
+  display: block;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.sidebar-footer small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+
+/* =========================
+   04. 메인 화면
+========================= */
+
+.main {
+  margin-left: var(--sidebar-width);
+  min-height: 100vh;
+}
+
+.topbar {
+  height: 70px;
+  padding: 0 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  background: var(--sidebar);
+  border-bottom: 1px solid var(--line);
+}
+
+.breadcrumb {
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 10px;
+}
+
+#loginButton {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: bold;
+  border: none;
+}
+
+#content {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+.page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.page-heading h2 {
+  font-size: 30px;
+  margin: 5px 0;
+  letter-spacing: -1px;
+}
+
+.page-heading p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.filters {
+  display: flex;
+  gap: 10px;
+}
+
+.filters select {
+  min-width: 135px;
+}
+
+
+/* =========================
+   05. 포지션 선택
+========================= */
+
+.role-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.role-tab {
+  min-width: 90px;
+  color: var(--muted);
+}
+
+.role-tab.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--hover);
+  font-weight: bold;
+}
+
+
+/* =========================
+   06. 전체 전적 카드
+========================= */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px;
+}
+
+.stat-card span {
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.stat-card h3 {
+  font-size: 34px;
+  line-height: 1.4;
+  margin: 7px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-card small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+
+/* =========================
+   07. 공통 패널
+========================= */
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px;
+  margin-bottom: 20px;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.panel-heading h3 {
+  font-size: 16px;
+}
+
+.panel-heading span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.panel-heading button {
+  font-size: 11px;
+  color: var(--accent);
+  padding: 6px 10px;
+}
+
+
+/* =========================
+   08. 승패 비율
+========================= */
+
+.winrate-bar {
+  display: flex;
+  width: 100%;
+  height: 12px;
+
+  background: var(--hover);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+#winBar {
+  background: var(--win);
+  width: 0;
+}
+
+#lossBar {
+  background: var(--loss);
+  width: 0;
+}
+
+#drawBar {
+  background: var(--draw);
+  width: 0;
+}
+
+.bar-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+
+  font-size: 11px;
+  color: var(--muted);
+}
+
+
+/* =========================
+   09. 최근 20경기
+========================= */
+
+.recent-games {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: 5px;
+  min-height: 32px;
+}
+
+.recent-game {
+  height: 32px;
+  border-radius: 4px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.recent-game.win {
+  background: var(--win);
+  color: #111318;
+}
+
+.recent-game.loss {
+  background: var(--loss);
+  color: #111318;
+}
+
+.recent-game.draw {
+  background: var(--draw);
+  color: #111318;
+}
+
+.recent-game.empty {
+  background: var(--hover);
+  color: var(--muted);
+}
+
+
+/* =========================
+   10. 연승 및 연패
+========================= */
+
+.streak-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.streak-grid .panel span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.streak-grid h3 {
+  font-size: 28px;
+  margin-top: 8px;
+}
+
+
+/* =========================
+   11. 영웅별 / 맵별 통계
+========================= */
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.stat-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.stat-row:last-child {
+  border-bottom: none;
+}
+
+.stat-row img {
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.stat-info {
+  flex: 1;
+}
+
+.stat-name {
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.stat-progress {
+  display: flex;
+  height: 6px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--hover);
+}
+
+.stat-progress .win {
+  background: var(--win);
+}
+
+.stat-progress .loss {
+  background: var(--loss);
+}
+
+.stat-percent {
+  min-width: 55px;
+  text-align: right;
+  font-weight: bold;
+}
+
+.empty-state {
+  padding: 35px 10px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+
+/* =========================
+   12. 경기 기록 테이블
+========================= */
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  padding: 13px 12px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: normal;
+  border-bottom: 1px solid var(--line);
+}
+
+td {
+  padding: 15px 12px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr:hover {
+  background: var(--hover);
+}
+
+
+/* =========================
+   13. 전적 입력 양식
+========================= */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.form-group label {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+}
+
+.primary-button {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: bold;
+  border: none;
+}
+
+.danger-button {
+  color: var(--loss);
+  border-color: var(--loss);
+}
+
+
+/* =========================
+   14. 하단 안내
+========================= */
+
+.footer {
+  padding: 10px 32px 30px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: .5px;
+}
+
+
+/* =========================
+   15. 화면 크기 대응
+========================= */
+
+@media (max-width: 1200px) {
+  .stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .stat-card {
+    padding: 17px;
+  }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --sidebar-width: 175px;
+  }
+
+  #content {
+    padding: 20px;
+  }
+
+  .topbar {
+    padding: 0 20px;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .detail-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .logo h1 {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 600px) {
+  .sidebar {
+    position: relative;
+    width: 100%;
+  }
+
+  .main {
+    margin-left: 0;
+  }
+
+  .navigation {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .menu-label {
+    grid-column: 1 / -1;
+  }
+
+  .sidebar-footer {
+    display: none;
+  }
+
+  .stats-grid,
+  .streak-grid,
+  .form-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .role-tabs {
+    flex-wrap: wrap;
+  }
+
+  .recent-games {
+    grid-template-columns: repeat(10, 1fr);
+  }
+
+  .topbar {
+    height: auto;
+    padding: 15px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
