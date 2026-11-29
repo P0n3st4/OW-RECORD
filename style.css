@@ -833,3 +833,83 @@ tbody tr:hover {
   align-items: center;
   gap: 10px;
 }
+/* 맵별 통계 카드 */
+
+.map-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.map-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.map-card:hover {
+  border-color: var(--accent);
+}
+
+.map-image-wrap {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--hover);
+}
+
+.map-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.map-image-wrap .map-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.map-card-info {
+  padding: 18px;
+}
+
+.map-card-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.map-card-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.map-card-summary strong {
+  font-size: 27px;
+}
+
+.map-card-summary small {
+  color: var(--muted);
+}
+
+.map-card-results {
+  display: flex;
+  gap: 14px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.map-card.inactive .map-image {
+  opacity: 0.4;
+}
