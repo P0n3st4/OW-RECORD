@@ -586,6 +586,7 @@ if (!success) return;
 
 selectedAccount = account.id;
 renderAccounts();
+  };
 }
 
 
@@ -809,6 +810,7 @@ selectedRole = "all";
 
 alert("전적이 저장되었습니다.");
 navigate("dashboard");
+  };
 }
 
 
@@ -987,7 +989,6 @@ function renderInitial() {
     );
 
     if (existing) {
-      if (existing) {
   if (!confirm("기존 누적 전적을 새 값으로 교체할까요?")) {
     return;
   }
@@ -1004,6 +1005,7 @@ selectedSeason = record.season;
 
 alert("기존 전적이 저장되었습니다.");
 renderInitial();
+  };
 }
 
 
@@ -1228,9 +1230,17 @@ document.addEventListener("click", async e => {
     window.scrollTo(0, 0);
   }
 
+  if (d.delete) {
+  if (!confirm("이 경기 기록을 삭제할까요?")) return;
+
   const success = await mutateDatabase(
-  () => removeRow("matches", d.delete)
-);
+    () => removeRow("matches", d.delete)
+  );
+
+  if (!success) return;
+
+  navigate("history");
+}
 
 if (!success) return;
 
