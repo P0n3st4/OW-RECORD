@@ -182,3 +182,389 @@ async function saveMemberProfile(profile) {
 
   return data;
 }
+// ========================================
+// 07. 프로필 수정 화면
+// ========================================
+
+async function renderProfileEdit() {
+  currentPage = "profile-edit";
+
+  content.innerHTML = `
+    <section class="panel">
+      프로필 불러오는 중...
+    </section>
+  `;
+
+  try {
+    const p = await getMemberProfile(currentUser.id);
+
+    if (currentPage !== "profile-edit") return;
+
+    const heroList = Object.values(heroes).flat()
+      .sort((a, b) => a.localeCompare(b, "ko"));
+
+    const heroOptions = heroList.map(name => `
+      <option value="${esc(name)}">
+        ${esc(name)}
+      </option>
+    `).join("");
+
+    content.innerHTML = `
+      ${heading("프로필 수정", "나만의 OW-RECORD 프로필을 꾸며 보세요.")}
+
+      <form id="profileEditForm">
+
+        <section class="panel">
+
+          <div class="profile-banner-preview"
+            id="bannerPreview">
+            배너 이미지
+          </div>
+
+          <div class="profile-avatar-preview"
+            id="avatarPreview">
+            ${esc(p.nickname.slice(0, 1))}
+          </div>
+
+          ${["avatar", "banner"].map(kind => `
+            <div class="profile-image-settings">
+
+              <h3>
+                ${kind === "avatar"
+                  ? "프로필 사진"
+                  : "프로필 배너"}
+              </h3>
+
+              <select id="${kind}Type">
+                <option value="keep">현재 이미지 유지</option>
+                <option value="default">기본 이미지</option>
+                <option value="hero">영웅 이미지 선택</option>
+                <option value="upload">직접 업로드</option>
+              </select>
+
+              <select id="${kind}Hero" hidden>
+                ${heroOptions}
+              </select>
+
+              <input
+                type="file"
+                id="${kind}File"
+                accept="image/png,image/jpeg,image/webp"
+                hidden
+              >
+
+            </div>
+          `).join("")}
+
+        </section>
+
+        <section class="panel">
+
+          <div class="panel-heading">
+            <h3>기본 정보</h3>
+          </div>
+
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label>닉네임</label>
+              <input
+                id="profileNickname"
+                maxlength="30"
+                value="${esc(p.nickname)}"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label>주 포지션</label>
+
+              <select id="profileRole">
+                <option value="">선택 안 함</option>
+                <option value="tank">돌격</option>
+                <option value="damage">공격</option>
+                <option value="support">지원</option>
+              </select>
+            </div>
+
+            <div class="form-group"
+              style="grid-column:1/-1;">
+
+              <label>한 줄 소개</label>
+
+              <input
+                id="profileBio"
+                maxlength="100"
+                placeholder="자신을 소개해 주세요."
+                value="${esc(p.bio || "")}"
+              >
+            </div>
+
+          </div>
+
+        </section>
+
+        <section class="panel">
+
+          <div class="panel-heading">
+            <h3>대표 영웅</h3>
+            <small>최대 3명</small>
+          </div>
+
+          <div class="profile-hero-grid">
+            ${heroList.map(name => `
+              <label class="profile-hero-option">
+
+                <input
+                  type="checkbox"
+                  name="favoriteHero"
+                  value="${esc(name)}"
+                  ${(p.favorite_heroes || []).includes(name)
+                    ? "checked" : ""}
+                >
+
+                <img
+                  src="${esc(getHeroImage(name))}"
+                  alt="${esc(name)}"
+                  loading="lazy"
+                >
+
+                <span>${esc(name)}</span>
+
+              </label>
+            `).join("")}
+          </div>
+
+        </section>
+
+        <button type="submit" class="primary-button">
+          변경 사항 저장
+        </button>
+
+        <button type="button" data-page="settings">
+          취소
+        </button>
+
+      </form>
+    `;
+
+    document.getElementById("profileRole").value =
+      p.main_role || "";
+
+    const form = document.getElementById("profileEditForm");
+
+    function showPreview(kind, url) {
+      const preview = document.getElementById(
+        kind + "Preview"
+      );
+
+      if (!preview || !form.isConnected) return;
+
+      preview.style.backgroundImage = url
+        ? `url("${url}")`
+        : "none";
+
+      preview.textContent = url
+        ? ""
+        : kind === "avatar"
+          ? p.nickname.slice(0, 1)
+          : "배너 이미지";
+    }
+
+    for (const kind of ["avatar", "banner"]) {
+      const type = document.getElementById(kind + "Type");
+      const hero = document.getElementById(kind + "Hero");
+      const file = document.getElementById(kind + "File");
+
+      const original = await resolveProfileImage(
+        p[kind + "_type"],
+        p[kind + "_value"]
+      );
+
+      if (!form.isConnected) return;
+
+      showPreview(kind, original);
+
+      let previewVersion = 0;
+
+      async function updatePreview() {
+        const version = ++previewVersion;
+
+        hero.hidden = type.value !== "hero";
+        file.hidden = type.value !== "upload";
+
+        if (type.value === "keep") {
+          showPreview(kind, original);
+        }
+
+        if (type.value === "default") {
+          showPreview(kind, "");
+        }
+
+        if (type.value === "hero") {
+          showPreview(kind, getHeroImage(hero.value));
+        }
+
+        if (type.value === "upload") {
+          const selected = file.files[0];
+
+          if (!selected) {
+            showPreview(kind, original);
+            return;
+          }
+
+          if (
+            selected.size > PROFILE_MAX_SIZE ||
+            !profileImageTypes.includes(selected.type)
+          ) {
+            alert("PNG, JPG, WEBP 형식의 2MB 이하 사진을 선택해 주세요.");
+            file.value = "";
+            showPreview(kind, original);
+            return;
+          }
+
+          const reader = new FileReader();
+
+          reader.onload = () => {
+            if (version === previewVersion) {
+              showPreview(kind, reader.result);
+            }
+          };
+
+          reader.readAsDataURL(selected);
+        }
+      }
+
+      type.onchange = updatePreview;
+      hero.onchange = updatePreview;
+      file.onchange = updatePreview;
+    }
+
+    form.querySelectorAll(
+      'input[name="favoriteHero"]'
+    ).forEach(input => {
+
+      input.onchange = () => {
+        const checked = form.querySelectorAll(
+          'input[name="favoriteHero"]:checked'
+        );
+
+        if (checked.length > 3) {
+          input.checked = false;
+          alert("대표 영웅은 최대 3명까지 선택할 수 있습니다.");
+        }
+      };
+    });
+
+    form.onsubmit = async e => {
+      e.preventDefault();
+
+      const button = form.querySelector(
+        'button[type="submit"]'
+      );
+
+      if (button.disabled) return;
+
+      button.disabled = true;
+      button.textContent = "저장 중...";
+
+      const uploaded = [];
+      let saved = false;
+
+      try {
+        const updated = {
+          ...p,
+
+          nickname: document.getElementById(
+            "profileNickname"
+          ).value,
+
+          bio: document.getElementById(
+            "profileBio"
+          ).value,
+
+          main_role: document.getElementById(
+            "profileRole"
+          ).value,
+
+          favorite_heroes: [...form.querySelectorAll(
+            'input[name="favoriteHero"]:checked'
+          )].map(input => input.value)
+        };
+
+        for (const kind of ["avatar", "banner"]) {
+          const type = document.getElementById(
+            kind + "Type"
+          ).value;
+
+          if (type === "keep") continue;
+
+          updated[kind + "_type"] = type;
+
+          if (type === "default") {
+            updated[kind + "_value"] = null;
+          }
+
+          if (type === "hero") {
+            updated[kind + "_value"] =
+              document.getElementById(kind + "Hero").value;
+          }
+
+          if (type === "upload") {
+            const file = document.getElementById(
+              kind + "File"
+            ).files[0];
+
+            if (!file) {
+              throw new Error("업로드할 사진을 선택해 주세요.");
+            }
+
+            const path = await uploadProfileImage(file, kind);
+
+            uploaded.push(path);
+            updated[kind + "_value"] = path;
+          }
+        }
+
+        await saveMemberProfile(updated);
+        saved = true;
+
+        for (const kind of ["avatar", "banner"]) {
+          if (
+            p[kind + "_type"] === "upload" &&
+            p[kind + "_value"] !== updated[kind + "_value"] &&
+            ![updated.avatar_value, updated.banner_value]
+              .includes(p[kind + "_value"])
+          ) {
+            await deleteProfileImage(p[kind + "_value"]);
+          }
+        }
+
+        alert("프로필이 저장되었습니다.");
+
+        if (form.isConnected) {
+          navigate("settings");
+        }
+
+      } catch (error) {
+        if (!saved) {
+          for (const path of uploaded) {
+            await deleteProfileImage(path);
+          }
+        }
+
+        alert("저장 실패: " + error.message);
+
+      } finally {
+        button.disabled = false;
+        button.textContent = "변경 사항 저장";
+      }
+    };
+
+  } catch (error) {
+    if (currentPage === "profile-edit") {
+      content.textContent =
+        "프로필 불러오기 실패: " + error.message;
+    }
+  }
+}
