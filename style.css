@@ -1030,3 +1030,246 @@ tbody tr:hover {
   margin-right: 8px;
   margin-top: 8px;
 }
+/* ========================================
+   개인 프로필 페이지
+======================================== */
+
+.profile-back {
+  margin-bottom: 18px;
+}
+
+.member-profile-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.member-banner {
+  width: 100%;
+  aspect-ratio: 4 / 1;
+  min-height: 160px;
+  background: linear-gradient(
+    120deg,
+    var(--hover),
+    var(--sidebar)
+  );
+  overflow: hidden;
+}
+
+.member-banner img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+}
+
+.member-profile-body {
+  padding: 0 28px 28px;
+}
+
+.member-profile-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 22px;
+  padding-bottom: 24px;
+}
+
+.member-avatar {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  margin-top: -40px;
+  border-radius: 50%;
+  border: 6px solid var(--panel);
+  background: var(--hover);
+  color: var(--accent);
+  font-size: 42px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.member-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.member-identity {
+  flex: 1;
+  min-width: 180px;
+  padding-top: 16px;
+}
+
+.member-identity h2 {
+  font-size: 28px;
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+
+.member-role {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.member-bio {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 10px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.member-favorites {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+
+.member-favorites h3 {
+  font-size: 15px;
+  margin-bottom: 14px;
+}
+
+.member-hero-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.member-hero {
+  width: 76px;
+  text-align: center;
+}
+
+.member-hero img {
+  width: 76px;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 9px;
+  background: var(--hover);
+  border: 1px solid var(--line);
+}
+
+.member-hero span {
+  display: block;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.member-account-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.member-account-row:last-child {
+  border-bottom: none;
+}
+
+.member-account-row strong {
+  overflow-wrap: anywhere;
+}
+
+.member-account-row span {
+  color: var(--muted);
+  background: var(--hover);
+  border-radius: 5px;
+  padding: 5px 9px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.member-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 16px 0 22px;
+}
+
+.member-stats-grid .stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.member-stats-grid .stat-card strong {
+  font-size: 30px;
+}
+
+.member-result-summary {
+  display: flex;
+  gap: 18px;
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+.member-top-heroes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.member-top-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 12px 18px;
+  border: 1px solid var(--line);
+  background: var(--input);
+  border-radius: 10px;
+}
+
+.member-top-hero img {
+  width: 100px;
+  height: 100px;
+  max-width: 100%;
+  object-fit: cover;
+  background: var(--hover);
+  border-radius: 10px;
+}
+
+.member-top-hero small {
+  color: var(--muted);
+}
+
+.member-hero-rank {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  .member-profile-body {
+    padding: 0 16px 20px;
+  }
+
+  .member-avatar {
+    width: 95px;
+    height: 95px;
+  }
+
+  .member-stats-grid {
+    gap: 8px;
+  }
+
+  .member-stats-grid .stat-card strong {
+    font-size: 22px;
+  }
+
+  .member-top-heroes {
+    gap: 8px;
+  }
+}
