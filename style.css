@@ -1413,3 +1413,57 @@ tbody tr:hover {
   font-size: 15px;
   font-weight: 700;
 }
+/* ========================================
+   경기 기록 이미지 디자인
+======================================== */
+
+.history-hero {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+}
+
+.history-hero-image {
+  width: 38px;
+  height: 38px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--hover);
+  transition: 0.15s;
+}
+
+.history-hero-image:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.history-hero span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.history-hero [hidden] {
+  display: none !important;
+}
+
+.map-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.map-info .map-image.small {
+  width: 88px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+}
+
+.map-info span {
+  font-size: 13px;
+}
