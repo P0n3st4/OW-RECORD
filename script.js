@@ -1186,14 +1186,8 @@ function navigate(page) {
       break;
 
     case "users":
-      content.innerHTML = heading(
-        "전체 이용자", "회원 기능 연결 예정"
-      ) + `
-        <section class="panel empty-state">
-          데이터베이스 연결 후 이용할 수 있습니다.
-        </section>
-      `;
-      break;
+  renderUsers();
+  break;
   }
 }
 
@@ -1296,3 +1290,96 @@ content.innerHTML = `
     로그인 정보를 확인하는 중...
   </section>
 `;
+
+// ========================================
+// 18. 전체 이용자 목록
+// ========================================
+
+function renderUsers() {
+  content.innerHTML = heading(
+    "전체 이용자",
+    "등록된 이용자의 경쟁전 전적을 확인하세요."
+  ) + `
+    <section class="panel">
+      <input
+        id="userSearch"
+        type="search"
+        placeholder="닉네임 또는 배틀태그 검색"
+        style="width:100%"
+      >
+    </section>
+
+    <div id="userList"></div>
+  `;
+
+  const search = document.getElementById("userSearch");
+
+  function drawUsers() {
+    const keyword = search.value.trim().toLowerCase();
+
+    const members = sharedProfiles.filter(p => {
+      const accounts = sharedAccounts.filter(
+        a => a.user_id === p.id
+      );
+
+      return (
+        p.nickname.toLowerCase().includes(keyword) ||
+        accounts.some(a =>
+          a.name.toLowerCase().includes(keyword)
+        )
+      );
+    });
+
+    document.getElementById("userList").innerHTML =
+      members.map(p => {
+        const accounts = sharedAccounts.filter(
+          a => a.user_id === p.id
+        );
+
+        return `
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <h3>
+                  ${esc(p.nickname)}
+                  ${p.id === currentUser.id
+                    ? '<small class="accent"> · 나</small>'
+                    : ""}
+                </h3>
+
+                <p style="color:var(--muted);margin-top:6px">
+                  등록 계정 ${accounts.length}개
+                </p>
+              </div>
+
+              <button
+                data-member="${esc(p.id)}">
+                전적 보기
+              </button>
+            </div>
+
+            ${accounts.map(a => `
+              <div class="stat-row">
+                <strong>${esc(a.name)}</strong>
+                <small class="accent">
+                  ${esc(a.type)}
+                </small>
+              </div>
+            `).join("") || `
+              <div class="empty-state">
+                등록된 계정이 없습니다.
+              </div>
+            `}
+          </section>
+        `;
+      }).join("") || `
+        <section class="panel empty-state">
+          검색 결과가 없습니다.
+        </section>
+      `;
+  }
+
+  search.addEventListener("input", drawUsers);
+
+  drawUsers();
+}
