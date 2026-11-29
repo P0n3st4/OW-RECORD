@@ -1400,3 +1400,16 @@ tbody tr:hover {
 .user-card-bottom small {
   color: var(--muted);
 }
+/* ========================================
+   상세 전적 보기 버튼
+======================================== */
+
+.member-details-button {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  margin: 20px 0;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
