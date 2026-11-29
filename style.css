@@ -913,3 +913,120 @@ tbody tr:hover {
 .map-card.inactive .map-image {
   opacity: 0.4;
 }
+/* ========================================
+   프로필 수정 디자인
+======================================== */
+
+.profile-banner-preview {
+  width: 100%;
+  aspect-ratio: 4 / 1;
+  min-height: 140px;
+  border-radius: 12px;
+  background-color: var(--hover);
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.profile-avatar-preview {
+  position: relative;
+  width: 110px;
+  height: 110px;
+  margin: -45px 0 24px 24px;
+  border-radius: 50%;
+  border: 5px solid var(--panel);
+  background-color: var(--hover);
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.profile-image-settings {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+
+.profile-image-settings h3 {
+  font-size: 14px;
+  min-width: 110px;
+}
+
+.profile-image-settings select {
+  min-width: 160px;
+}
+
+.profile-image-settings [hidden] {
+  display: none !important;
+}
+
+.profile-hero-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+  gap: 10px;
+}
+
+.profile-hero-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--input);
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.profile-hero-option:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.profile-hero-option input {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  z-index: 1;
+}
+
+.profile-hero-option img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.profile-hero-option span {
+  width: 100%;
+  padding: 8px 2px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.profile-hero-option:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--hover);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+#profileEditForm > button {
+  margin-right: 8px;
+  margin-top: 8px;
+}
