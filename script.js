@@ -991,24 +991,23 @@ function renderInitial() {
     );
 
     if (existing) {
-      if (!confirm("기존 누적 전적을 새 값으로 교체할까요?")) {
-        return;
-      }
+      if (existing) {
+  if (!confirm("기존 누적 전적을 새 값으로 교체할까요?")) {
+    return;
+  }
+}
 
-      db.initial = db.initial.filter(
-        m => m.id !== existing.id
-      );
-    }
+const success = await mutateDatabase(
+  () => saveInitial(record)
+);
 
-    db.initial.push(record);
+if (!success) return;
 
-    selectedAccount = record.account;
-    selectedSeason = record.season;
+selectedAccount = record.account;
+selectedSeason = record.season;
 
-    save();
-    alert("기존 전적이 저장되었습니다.");
-    renderInitial();
-  };
+alert("기존 전적이 저장되었습니다.");
+renderInitial();
 }
 
 
@@ -1224,7 +1223,7 @@ function navigate(page) {
 // 16. 버튼 및 필터 이벤트
 // ========================================
 
-document.addEventListener("click", e => {
+document.addEventListener("click", async e => {
   const button = e.target.closest("button");
 
   if (!button) return;
@@ -1252,26 +1251,25 @@ document.addEventListener("click", e => {
     window.scrollTo(0, 0);
   }
 
-  if (d.delete) {
-    if (!confirm("이 경기 기록을 삭제할까요?")) return;
+  const success = await mutateDatabase(
+  () => removeRow("matches", d.delete)
+);
 
-    db.matches = db.matches.filter(
-      m => m.id !== d.delete
-    );
+if (!success) return;
 
-    save();
-    navigate("history");
+navigate("history");
   }
 
   if (d.deleteInitial) {
     if (!confirm("기존 전적을 삭제할까요?")) return;
 
-    db.initial = db.initial.filter(
-      m => m.id !== d.deleteInitial
-    );
+    const success = await mutateDatabase(
+  () => removeRow("initial_records", d.deleteInitial)
+);
 
-    save();
-    renderInitial();
+if (!success) return;
+
+renderInitial();
   }
 
   if (d.deleteAccount) {
@@ -1279,24 +1277,13 @@ document.addEventListener("click", e => {
       "계정과 해당 계정의 모든 전적을 삭제할까요?"
     )) return;
 
-    db.accounts = db.accounts.filter(
-      a => a.id !== d.deleteAccount
-    );
+    const success = await mutateDatabase(
+  () => removeRow("accounts", d.deleteAccount)
+);
 
-    db.matches = db.matches.filter(
-      m => m.account !== d.deleteAccount
-    );
+if (!success) return;
 
-    db.initial = db.initial.filter(
-      m => m.account !== d.deleteAccount
-    );
-
-    if (selectedAccount === d.deleteAccount) {
-      selectedAccount = db.accounts[0]?.id || "";
-    }
-
-    save();
-    renderAccounts();
+renderAccounts();
   }
 });
 
