@@ -31,10 +31,6 @@ const results = {
   draw: "무승부"
 };
 
-function save() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-}
-
 function uid() {
   return crypto.randomUUID();
 }
@@ -1066,18 +1062,16 @@ function renderSettings() {
     "설정", "시즌 및 사이트 환경을 관리합니다."
   ) + `
     <section class="panel">
-      <h3>시즌 추가</h3>
+      <h3>시즌 정보</h3>
 
-      <form id="seasonForm" style="margin-top:15px">
-        <input name="season"
-          placeholder="시즌 이름"
-          maxlength="50" required>
-
-        <button class="primary-button">추가</button>
-      </form>
+      <p style="color:var(--muted);margin:10px 0">
+        시즌 정보는 관리자가 관리합니다.
+      </p>
 
       ${db.seasons.map(s => `
-        <div class="stat-row">${esc(s)}</div>
+        <div class="stat-row">
+          ${esc(s)}
+        </div>
       `).join("")}
     </section>
 
@@ -1094,32 +1088,15 @@ function renderSettings() {
       <h3>데이터 백업</h3>
 
       <p style="color:var(--muted);margin:10px 0">
-        현재 기록은 이 브라우저에 저장됩니다.
+        전적은 서버에 저장되며 다른 기기에서도
+        확인할 수 있습니다.
       </p>
 
-      <button id="exportData">전적 백업 다운로드</button>
+      <button id="exportData">
+        내 전적 백업 다운로드
+      </button>
     </section>
   `;
-
-  document.getElementById("seasonForm").onsubmit = e => {
-    e.preventDefault();
-
-    const name = new FormData(e.target)
-      .get("season").trim();
-
-    if (!name) return;
-
-    if (db.seasons.includes(name)) {
-      alert("이미 존재하는 시즌입니다.");
-      return;
-    }
-
-    db.seasons.push(name);
-    selectedSeason = name;
-
-    save();
-    renderSettings();
-  };
 
   document.getElementById("darkMode").onclick =
     () => applyTheme("dark");
@@ -1308,7 +1285,11 @@ document.getElementById("loginButton").onclick = () => {
 // 17. 사이트 이름 및 초기 실행
 // ========================================
 
-document.title = "OW RECORD";
-document.querySelector(".logo h1").textContent = "OW RECORD";
+document.title = "OW-RECORD";
+document.querySelector(".logo h1").textContent = "OW-RECORD";
 
-navigate("dashboard");
+content.innerHTML = `
+  <section class="panel">
+    로그인 정보를 확인하는 중...
+  </section>
+`;
