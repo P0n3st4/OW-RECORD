@@ -737,3 +737,99 @@ tbody tr:hover {
     gap: 10px;
   }
 }
+
+/* ========================================
+   영웅 및 맵 이미지 디자인
+======================================== */
+
+/* 영웅 초상화 */
+.hero-image {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 8px;
+  background: var(--hover);
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+/* 영웅 이름과 이미지 정렬 */
+.hero-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* 경기 기록용 작은 초상화 */
+.hero-image.small {
+  width: 32px;
+  height: 32px;
+  border-radius: 5px;
+}
+
+/* 여러 영웅 이미지 정렬 */
+.hero-images {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+/* 맵 카드 목록 */
+.map-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+/* 맵 카드 */
+.map-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* 맵 이미지 */
+.map-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+/* 맵 카드 정보 */
+.map-card-info {
+  padding: 16px;
+}
+
+/* 비활성화 맵 이미지 */
+.map-card.inactive .map-image {
+  opacity: 0.4;
+}
+
+/* 비활성화 문구 */
+.map-inactive-label {
+  color: var(--muted);
+  background: var(--hover);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* 경기 기록용 맵 이미지 */
+.map-image.small {
+  width: 80px;
+  height: 45px;
+  border-radius: 5px;
+}
+
+/* 맵 이름과 이미지 정렬 */
+.map-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
