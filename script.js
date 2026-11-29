@@ -1178,8 +1178,23 @@ function renderStats(kind) {
 
 function renderSettings() {
   content.innerHTML = heading(
-    "설정", "시즌 및 사이트 환경을 관리합니다."
+    "설정", "프로필 및 사이트 환경을 관리합니다."
   ) + `
+
+    <section class="panel">
+      <h3>프로필 관리</h3>
+
+      <p style="color:var(--muted);margin:10px 0">
+        프로필 사진, 배너, 닉네임, 한 줄 소개 및
+        대표 영웅을 설정할 수 있습니다.
+      </p>
+
+      <button class="primary-button"
+        data-page="profile-edit">
+        프로필 수정
+      </button>
+    </section>
+
     <section class="panel">
       <h3>시즌 정보</h3>
 
@@ -1240,7 +1255,6 @@ function renderSettings() {
   };
 }
 
-
 // ========================================
 // 15. 페이지 이동
 // ========================================
@@ -1255,7 +1269,9 @@ const pageNames = {
   record: "ADD MATCH",
   initial: "INITIAL RECORD",
   accounts: "ACCOUNTS",
-  settings: "SETTINGS"
+  settings: "SETTINGS",
+  "profile-edit": "EDIT PROFILE",
+  updates: "UPDATES"
 };
 
 function navigate(page) {
@@ -1300,6 +1316,10 @@ function navigate(page) {
 
     case "settings":
   renderSettings();
+  break;
+      
+      case "profile-edit":
+  renderProfileEdit();
   break;
 
 case "updates":
