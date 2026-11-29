@@ -1940,9 +1940,9 @@ function renderUpdates() {
       </div>
 
       <div style="line-height:2.5;">
-        <div><span class="win">✓</span> OW-RECORD 사이트 제작</div>
+        <div><span class="win">✓</span> OW-RECORD 사이트 공개 및 초대 코드 배</div>
         <div><span class="win">✓</span> 전적 등록 및 통계 기능 구현</div>
-        <div><span class="win">✓</span> 영웅 및 전장 이미지 적용</div>
+        <div><span class="win">✓</span> 일부 영웅 및 전장 이미지 적용</div>
         <div><span class="win">✓</span> 맵별 통계 카드 추가</div>
         <div><span class="win">✓</span> 업데이트 로드맵 추가</div>
       </div>
