@@ -568,3 +568,342 @@ async function renderProfileEdit() {
     }
   }
 }
+// ========================================
+// 08. 개인 프로필 페이지
+// ========================================
+
+async function renderMemberProfile(userId) {
+  currentPage = "member-profile";
+
+  document.querySelector(".breadcrumb").textContent =
+    "OW RECORD / USERS / PROFILE";
+
+  content.innerHTML = `
+    <section class="panel">
+      프로필 불러오는 중...
+    </section>
+  `;
+
+  const loading = content.firstElementChild;
+
+  try {
+    const [p, records] = await Promise.all([
+      getMemberProfile(userId),
+      loadMemberRecords(userId)
+    ]);
+
+    const [avatar, banner] = await Promise.all([
+      resolveProfileImage(p.avatar_type, p.avatar_value),
+      resolveProfileImage(p.banner_type, p.banner_value)
+    ]);
+
+    if (!loading.isConnected) return;
+
+    const isOwn = userId === currentUser.id;
+    const season = db.seasons[0];
+
+    const games = records.matches
+      .filter(m => m.season === season)
+      .sort((a, b) =>
+        b.date.localeCompare(a.date) ||
+        b.created - a.created
+      );
+
+    const initial = records.initial.filter(m =>
+      m.season === season && m.kind === "overall"
+    );
+
+    const total = {
+      win: games.filter(m => m.result === "win").length,
+      loss: games.filter(m => m.result === "loss").length,
+      draw: games.filter(m => m.result === "draw").length
+    };
+
+    initial.forEach(m => {
+      total.win += m.win;
+      total.loss += m.loss;
+      total.draw += m.draw;
+    });
+
+    const totalGames =
+      total.win + total.loss + total.draw;
+
+    let bestWin = 0;
+
+    for (const account of records.accounts) {
+      let streak = 0;
+
+      games.filter(m => m.account === account.id)
+        .reverse()
+        .forEach(m => {
+          streak = m.result === "win" ? streak + 1 : 0;
+          bestWin = Math.max(bestWin, streak);
+        });
+    }
+
+    const recent = games.slice(0, 20);
+
+    const recentWin =
+      recent.filter(m => m.result === "win").length;
+
+    const recentLoss =
+      recent.filter(m => m.result === "loss").length;
+
+    const recentDraw =
+      recent.filter(m => m.result === "draw").length;
+
+    const heroStats = new Map();
+
+    games.forEach(m => {
+      m.heroes.forEach(h => {
+        heroStats.set(
+          h.name,
+          (heroStats.get(h.name) || 0) + Number(h.time)
+        );
+      });
+    });
+
+    const topHeroes = [...heroStats.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3);
+
+    content.innerHTML = `
+
+      ${heading("이용자 프로필", "이용자의 프로필과 시즌 전적을 확인하세요.")}
+
+      <button data-page="users" class="profile-back">
+        ← 전체 이용자
+      </button>
+
+      <section class="panel member-profile-card">
+
+        <div class="member-banner">
+          ${banner ? `
+            <img src="${esc(banner)}" alt="">
+          ` : ""}
+        </div>
+
+        <div class="member-profile-body">
+
+          <div class="member-profile-header">
+
+            <div class="member-avatar">
+              ${avatar ? `
+                <img src="${esc(avatar)}" alt="">
+              ` : esc(p.nickname.slice(0, 1))}
+            </div>
+
+            <div class="member-identity">
+              <h2>${esc(p.nickname)}</h2>
+
+              <div class="member-role">
+                ${p.main_role
+                  ? "주 포지션 · " + esc(roles[p.main_role])
+                  : "주 포지션 미설정"}
+              </div>
+
+              <p class="member-bio">
+                ${esc(p.bio || "아직 등록된 소개가 없습니다.")}
+              </p>
+            </div>
+
+            ${isOwn ? `
+              <button data-page="profile-edit">
+                프로필 수정
+              </button>
+            ` : ""}
+
+          </div>
+
+          <div class="member-favorites">
+            <h3>대표 영웅</h3>
+
+            <div class="member-hero-list">
+              ${(p.favorite_heroes || []).map(name => `
+                <div class="member-hero">
+                  <img
+                    src="${esc(getHeroImage(name))}"
+                    alt="${esc(name)}"
+                  >
+                  <span>${esc(name)}</span>
+                </div>
+              `).join("") || `
+                <p class="empty-state">
+                  등록된 대표 영웅이 없습니다.
+                </p>
+              `}
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <section class="panel">
+
+        <div class="panel-heading">
+          <h3>등록된 계정</h3>
+          <small>${records.accounts.length}개</small>
+        </div>
+
+        ${records.accounts.map(a => `
+          <div class="member-account-row">
+            <strong>${esc(a.name)}</strong>
+            <span>${esc(a.type)}</span>
+          </div>
+        `).join("") || `
+          <div class="empty-state">
+            등록된 계정이 없습니다.
+          </div>
+        `}
+
+      </section>
+
+      <div class="panel-heading">
+        <h3>${esc(season)} 전적</h3>
+        <small>전체 계정 기준</small>
+      </div>
+
+      <div class="member-stats-grid">
+
+        <div class="stat-card">
+          <small>승률</small>
+          <strong class="accent">
+            ${percent(total.win, total.loss)}
+          </strong>
+        </div>
+
+        <div class="stat-card">
+          <small>전체 경기</small>
+          <strong>${num(totalGames)}</strong>
+        </div>
+
+        <div class="stat-card">
+          <small>최고 연승</small>
+          <strong class="win">${bestWin}</strong>
+        </div>
+
+      </div>
+
+      <section class="panel">
+
+        <div class="panel-heading">
+          <h3>시즌 경기 결과</h3>
+        </div>
+
+        <div class="stat-progress">
+          <div class="win" style="width:${
+            totalGames ? total.win / totalGames * 100 : 0
+          }%"></div>
+
+          <div class="loss" style="width:${
+            totalGames ? total.loss / totalGames * 100 : 0
+          }%"></div>
+
+          <div style="background:var(--draw);width:${
+            totalGames ? total.draw / totalGames * 100 : 0
+          }%"></div>
+        </div>
+
+        <div class="member-result-summary">
+          <span class="win">${num(total.win)}승</span>
+          <span class="loss">${num(total.loss)}패</span>
+          <span class="draw">${num(total.draw)}무</span>
+        </div>
+
+      </section>
+
+      <section class="panel">
+
+        <div class="panel-heading">
+          <h3>가장 많이 플레이한 영웅</h3>
+          <small>플레이 시간 기준</small>
+        </div>
+
+        <div class="member-top-heroes">
+
+          ${topHeroes.map(([name, time], i) => `
+            <div class="member-top-hero">
+
+              <span class="member-hero-rank">
+                TOP ${i + 1}
+              </span>
+
+              <img
+                src="${esc(getHeroImage(name))}"
+                alt="${esc(name)}"
+              >
+
+              <strong>${esc(name)}</strong>
+              <small>${num(time)}분</small>
+
+            </div>
+          `).join("") || `
+            <div class="empty-state">
+              아직 플레이 기록이 없습니다.
+            </div>
+          `}
+
+        </div>
+
+      </section>
+
+      <section class="panel">
+
+        <div class="panel-heading">
+          <h3>최근 20경기</h3>
+          <small>${recent.length}경기</small>
+        </div>
+
+        <div class="recent-games">
+
+          ${Array.from({ length: 20 }, (_, i) => {
+            const m = recent[i];
+
+            return m ? `
+              <div class="recent-game ${esc(m.result)}"
+                title="${esc(m.map)}">
+                ${{
+                  win: "W",
+                  loss: "L",
+                  draw: "D"
+                }[m.result]}
+              </div>
+            ` : `
+              <div class="recent-game empty">-</div>
+            `;
+          }).join("")}
+
+        </div>
+
+        <div class="member-result-summary">
+          <span class="win">${recentWin}승</span>
+          <span class="loss">${recentLoss}패</span>
+          <span class="draw">${recentDraw}무</span>
+        </div>
+
+      </section>
+
+    `;
+
+  } catch (error) {
+    if (loading.isConnected) {
+      content.textContent =
+        "프로필 불러오기 실패: " + error.message;
+    }
+  }
+}
+
+
+// ========================================
+// 09. 이용자 프로필 열기
+// ========================================
+
+document.addEventListener("click", e => {
+  const button = e.target.closest("[data-profile-user]");
+
+  if (!button) return;
+
+  renderMemberProfile(button.dataset.profileUser);
+  window.scrollTo(0, 0);
+});
