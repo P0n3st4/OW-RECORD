@@ -453,36 +453,93 @@ function historyRows(list, editable = false) {
     </td></tr>`;
   }
 
-  return list.map(m => `
-    <tr>
-      <td>${esc(m.date.replace("T", " "))}</td>
+  return list.map(m => {
+    const mapName = m.map === "정크타운"
+      ? "쓰레기촌" : m.map;
 
-      <td class="${m.result}">
-        ${results[m.result]}
-      </td>
+    const mapImage = getMapImage(mapName);
 
-      <td>${roles[m.role]}</td>
-      <td>${esc(m.map)}</td>
+    return `
+      <tr>
+        <td>${esc(m.date.replace("T", " "))}</td>
 
-      <td>${m.heroes.map(h =>
-        esc(h.name)
-      ).join(", ")}</td>
-
-      <td>${num(m.heroes.reduce(
-        (sum, h) => sum + h.time, 0
-      ))}분</td>
-
-      ${editable ? `
-        <td>
-          <button data-edit="${esc(m.id)}">수정</button>
-          <button class="danger-button"
-            data-delete="${esc(m.id)}">삭제</button>
+        <td class="${esc(m.result)}">
+          ${esc(results[m.result])}
         </td>
-      ` : ""}
-    </tr>
-  `).join("");
-}
 
+        <td>${esc(roles[m.role])}</td>
+
+        <td>
+          <div class="map-info">
+
+            ${mapImage ? `
+              <img
+                class="map-image small"
+                src="${esc(mapImage)}"
+                alt="${esc(mapName)}"
+                loading="lazy"
+                onerror="this.remove()"
+              >
+            ` : ""}
+
+            <span>${esc(mapName)}</span>
+
+          </div>
+        </td>
+
+        <td>
+          <div class="hero-images">
+
+            ${m.heroes.map(h => {
+              const image = getHeroImage(h.name);
+
+              return `
+                <div
+                  class="history-hero"
+                  title="${esc(h.name)} · ${num(h.time)}분"
+                >
+
+                  ${image ? `
+                    <img
+                      class="history-hero-image"
+                      src="${esc(image)}"
+                      alt="${esc(h.name)}"
+                      loading="lazy"
+                      onerror="this.hidden=true;this.nextElementSibling.hidden=false"
+                    >
+                    <span hidden>${esc(h.name)}</span>
+                  ` : `
+                    <span>${esc(h.name)}</span>
+                  `}
+
+                </div>
+              `;
+            }).join("")}
+
+          </div>
+        </td>
+
+        <td>${num(m.heroes.reduce(
+          (sum, h) => sum + Number(h.time), 0
+        ))}분</td>
+
+        ${editable ? `
+          <td>
+            <button data-edit="${esc(m.id)}">수정</button>
+
+            <button
+              class="danger-button"
+              data-delete="${esc(m.id)}"
+            >
+              삭제
+            </button>
+          </td>
+        ` : ""}
+
+      </tr>
+    `;
+  }).join("");
+}
 
 // ========================================
 // 09. 대시보드
