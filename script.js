@@ -1081,43 +1081,93 @@ renderInitial();
 // ========================================
 
 function renderStats(kind) {
-  content.innerHTML = heading(
-    kind === "hero" ? "영웅별 통계" : "맵별 통계",
-    kind === "hero"
-      ? "플레이 시간 비례 승률"
-      : "맵별 경기 승률"
-  ) + filterHTML() + `
-    <section class="panel">
-      ${statHTML(kind)}
-    </section>
-  `;
-}
+  if (kind !== "map") {
+    content.innerHTML = `
+      ${heading("영웅별 통계", "영웅별 경쟁전 승률을 확인하세요.")}
+      ${filterHTML()}
+      <section class="panel">
+        ${statHTML(kind)}
+      </section>
+    `;
+    return;
+  }
 
-function renderHistory() {
-  content.innerHTML = heading(
-    "경기 기록", "등록된 경기 전적을 확인하세요."
-  ) + filterHTML() + `
-    <section class="panel">
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>날짜</th>
-              <th>결과</th>
-              <th>포지션</th>
-              <th>맵</th>
-              <th>영웅</th>
-              <th>플레이 시간</th>
-              <th>관리</th>
-            </tr>
-          </thead>
+  const stats = new Map(groupStats("map"));
 
-          <tbody>
-            ${historyRows(matches().reverse(), true)}
-          </tbody>
-        </table>
-      </div>
-    </section>
+  const mapList = [...new Set([
+    ...Object.keys(mapImages),
+    ...stats.keys()
+  ])]
+    .filter(name => name !== "정크타운")
+    .sort((a, b) => a.localeCompare(b, "ko"));
+
+  content.innerHTML = `
+    ${heading("맵별 통계", "전장별 경쟁전 승률을 확인하세요.")}
+    ${filterHTML()}
+
+    <div class="map-grid">
+      ${mapList.map(name => {
+        const t = stats.get(name) ||
+          (name === "쓰레기촌"
+            ? stats.get("정크타운")
+            : null) ||
+          {win: 0, loss: 0, draw: 0};
+
+        const total = t.win + t.loss + t.draw;
+        const image = getMapImage(name);
+
+        return `
+          <article class="map-card">
+
+            <div class="map-image-wrap">
+              <div class="map-placeholder">
+                이미지 준비 중
+              </div>
+
+              ${image ? `
+                <img
+                  class="map-image"
+                  src="${esc(image)}"
+                  alt="${esc(name)}"
+                  loading="lazy"
+                  onerror="this.remove()"
+                >
+              ` : ""}
+            </div>
+
+            <div class="map-card-info">
+
+              <div class="map-card-title">
+                ${esc(name)}
+              </div>
+
+              <div class="map-card-summary">
+                <strong class="accent">
+                  ${percent(t.win, t.loss)}
+                </strong>
+                <small>${num(total)}경기</small>
+              </div>
+
+              <div class="stat-progress">
+                <div class="win"
+                  style="width:${total ? t.win / total * 100 : 0}%">
+                </div>
+                <div class="loss"
+                  style="width:${total ? t.loss / total * 100 : 0}%">
+                </div>
+              </div>
+
+              <div class="map-card-results">
+                <span class="win">${num(t.win)}승</span>
+                <span class="loss">${num(t.loss)}패</span>
+                <span class="draw">${num(t.draw)}무</span>
+              </div>
+
+            </div>
+          </article>
+        `;
+      }).join("")}
+    </div>
   `;
 }
 
