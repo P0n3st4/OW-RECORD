@@ -948,7 +948,7 @@ function renderInitial() {
     form.elements.name.required = show;
   };
 
-  form.onsubmit = e => {
+  form.onsubmit = async e => {
     e.preventDefault();
 
     const f = new FormData(form);
