@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OW TRACKER</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 왼쪽 사이드바 -->
+  <aside class="sidebar">
+    <div class="logo">
+      <h1>OW TRACKER</h1>
+      <span>COMPETITIVE RECORDS</span>
+    </div>
+
+    <div class="menu-label">OVERVIEW</div>
+
+    <nav class="navigation">
+      <button class="nav-item active" data-page="dashboard">대시보드</button>
+      <button class="nav-item" data-page="profile">내 전적</button>
+      <button class="nav-item" data-page="users">전체 이용자</button>
+
+      <div class="menu-label">STATISTICS</div>
+
+      <button class="nav-item" data-page="heroes">영웅별 통계</button>
+      <button class="nav-item" data-page="maps">맵별 통계</button>
+      <button class="nav-item" data-page="history">경기 기록</button>
+
+      <div class="menu-label">MANAGEMENT</div>
+
+      <button class="nav-item" data-page="record">전적 등록</button>
+      <button class="nav-item" data-page="initial">기존 전적 등록</button>
+      <button class="nav-item" data-page="accounts">계정 관리</button>
+      <button class="nav-item" data-page="settings">설정</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span>OVERWATCH 2</span>
+      <small>역할 고정 경쟁전 전용</small>
+    </div>
+  </aside>
+
+  <!-- 메인 화면 -->
+  <main class="main">
+
+    <!-- 상단 메뉴 -->
+    <header class="topbar">
+      <div class="breadcrumb">
+        OVERVIEW / DASHBOARD
+      </div>
+
+      <div class="topbar-actions">
+        <button id="themeToggle">☀ 라이트 모드</button>
+        <button id="loginButton">로그인</button>
+      </div>
+    </header>
+
+    <div id="content">
+
+      <!-- 대시보드 제목 -->
+      <section class="page-heading">
+        <div>
+          <span class="eyebrow">COMPETITIVE OVERVIEW</span>
+          <h2>시즌 대시보드</h2>
+          <p>나의 경쟁전 기록과 승률을 확인하세요.</p>
+        </div>
+
+        <div class="filters">
+          <select id="accountSelect">
+            <option value="">계정 선택</option>
+          </select>
+
+          <select id="seasonSelect">
+            <option value="current">현재 시즌</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- 포지션 선택 -->
+      <div class="role-tabs">
+        <button class="role-tab active" data-role="all">전체</button>
+        <button class="role-tab" data-role="tank">돌격</button>
+        <button class="role-tab" data-role="damage">공격</button>
+        <button class="role-tab" data-role="support">지원</button>
+      </div>
+
+      <!-- 전체 전적 -->
+      <section class="stats-grid">
+
+        <article class="stat-card">
+          <span>WIN RATE</span>
+          <h3 id="winRate" class="accent">--%</h3>
+          <small>시즌 승률</small>
+        </article>
+
+        <article class="stat-card">
+          <span>TOTAL GAMES</span>
+          <h3 id="totalGames">0</h3>
+          <small>전체 경기</small>
+        </article>
+
+        <article class="stat-card">
+          <span>VICTORIES</span>
+          <h3 id="totalWins" class="win">0</h3>
+          <small>승리</small>
+        </article>
+
+        <article class="stat-card">
+          <span>DEFEATS</span>
+          <h3 id="totalLosses" class="loss">0</h3>
+          <small>패배</small>
+        </article>
+
+        <article class="stat-card">
+          <span>DRAWS</span>
+          <h3 id="totalDraws">0</h3>
+          <small>무승부</small>
+        </article>
+
+      </section>
+
+      <!-- 승패 비율 -->
+      <section class="panel">
+        <div class="panel-heading">
+          <h3>시즌 승패 비율</h3>
+        </div>
+
+        <div class="winrate-bar">
+          <div id="winBar"></div>
+          <div id="lossBar"></div>
+          <div id="drawBar"></div>
+        </div>
+
+        <div class="bar-labels">
+          <span class="win">승리</span>
+          <span>무승부</span>
+          <span class="loss">패배</span>
+        </div>
+      </section>
+
+      <!-- 최근 20경기 -->
+      <section class="panel">
+        <div class="panel-heading">
+          <h3>최근 20경기</h3>
+          <span id="recentSummary">기록 없음</span>
+        </div>
+
+        <div class="recent-games" id="recentGames"></div>
+
+        <div class="bar-labels">
+          <span>이전 경기</span>
+          <span>최근 경기</span>
+        </div>
+      </section>
+
+      <!-- 연승 및 연패 -->
+      <section class="streak-grid">
+
+        <article class="panel">
+          <span>현재 연승 / 연패</span>
+          <h3 id="currentStreak">0</h3>
+        </article>
+
+        <article class="panel">
+          <span>시즌 최고 연승</span>
+          <h3 id="bestWinStreak" class="win">0</h3>
+        </article>
+
+        <article class="panel">
+          <span>시즌 최고 연패</span>
+          <h3 id="bestLossStreak" class="loss">0</h3>
+        </article>
+
+      </section>
+
+      <!-- 영웅 및 맵 통계 -->
+      <section class="detail-grid">
+
+        <article class="panel">
+          <div class="panel-heading">
+            <h3>영웅별 승률</h3>
+            <button data-page="heroes">전체 보기</button>
+          </div>
+
+          <div id="heroStats" class="empty-state">
+            등록된 영웅 전적이 없습니다.
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <h3>맵별 승률</h3>
+            <button data-page="maps">전체 보기</button>
+          </div>
+
+          <div id="mapStats" class="empty-state">
+            등록된 맵 전적이 없습니다.
+          </div>
+        </article>
+
+      </section>
+
+      <!-- 최근 경기 상세 기록 -->
+      <section class="panel">
+        <div class="panel-heading">
+          <h3>최근 경기 기록</h3>
+          <button data-page="record">+ 전적 등록</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>날짜</th>
+                <th>결과</th>
+                <th>포지션</th>
+                <th>맵</th>
+                <th>플레이 영웅</th>
+                <th>경기 시간</th>
+              </tr>
+            </thead>
+
+            <tbody id="matchHistory">
+              <tr>
+                <td colspan="6" class="empty-state">
+                  아직 등록된 경기가 없습니다.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
+    <footer class="footer">
+      OW TRACKER · Personal Competitive Statistics
+      <br>
+      Not affiliated with Blizzard Entertainment.
+    </footer>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
