@@ -68,7 +68,75 @@ const heroImageFiles = {
 // 02. 공식 맵 이미지
 // ========================================
 
-const mapImages = {};
+const MAP_IMAGE_BASE =
+  "https://blz-contentstack-images.akamaized.net/v3/assets/blt2477dcaf4ebd440c/";
+
+const WIKI_IMAGE_BASE =
+  "https://static.wikia.nocookie.net/overwatch_gamepedia/images/";
+
+const mapImages = {
+  "뉴 퀸 스트리트": MAP_IMAGE_BASE + "bltf202967c61b34df7/62298aff6d53b1303d8b0011/new-queen-street_screenshot_01.png",
+
+  "미드타운": MAP_IMAGE_BASE + "blt32ee2e586ba508c5/62298aff9485354f9b460bd0/midtown_screenshot_01.png",
+
+  "콜로세오": MAP_IMAGE_BASE + "blt936abd4cd2e98231/62298aff04503350d255bce8/colosseo_screenshot_01.png",
+
+  "서킷 로얄": MAP_IMAGE_BASE + "blt81bc002795797cb2/62298aff91f4232f0085d406/circuit-royal_screenshot_01.png",
+
+  "하바나": MAP_IMAGE_BASE + "bltd4bb17d09610b2c1/5cef20eb578308e409457310/havana-screenshot-001.jpg",
+
+  "부산": MAP_IMAGE_BASE + "blt19018333ac53fdb0/5cef20c34e4776020a333ecb/busan-screenshot-001.jpg",
+
+  "리알토": MAP_IMAGE_BASE + "blt73edbb0e4d505987/5cef212d486d1c3d0af7232e/rialto-screenshot-001.jpg",
+
+  "블리자드 월드": MAP_IMAGE_BASE + "bltbc50eba1da1b9318/5cf19e1a425980470abcaaf1/blizzardworld-screenshot-001.jpg",
+
+  "쓰레기촌": MAP_IMAGE_BASE + "blt6b5fca909650413d/5cef20eb72eb37ee09921912/junkertown-screenshot-001.jpg",
+
+  "오아시스": MAP_IMAGE_BASE + "blt3ab49562cd62947a/5cf15eb37b48be290a7f8d29/oasis-screenshot-001.jpg",
+
+  "아이헨발데": MAP_IMAGE_BASE + "blt3566dd8cc9e86910/5cef20d54e4776020a333ee5/eichenwalde-screenshot-001.jpg",
+
+  "할리우드": MAP_IMAGE_BASE + "blt9998bbb8c8fae89a/5cef20eb7b48be290a7f8722/hollywood-screenshot-001.jpg",
+
+  "도라도": MAP_IMAGE_BASE + "blt8721798fe5c08ca8/5cef20d072eb37ee099218e8/dorado-screenshot-001.jpg",
+
+  "눔바니": MAP_IMAGE_BASE + "bltd045e827335fa56d/5cef2118425980470abca511/numbani-screenshot-001.jpg",
+
+  "감시 기지: 지브롤터": MAP_IMAGE_BASE + "blt121c29c626560fc2/5cef20e072eb37ee09921900/gibraltar-screenshot-001.jpg",
+
+  "왕의 길": MAP_IMAGE_BASE + "bltec2e7d9feb13ee24/5cef20f6cf7aa6330ac66489/kings-row-screenshot-001.jpg",
+
+  "일리오스": WIKI_IMAGE_BASE + "3/3e/Ilios_Well.png/revision/latest/scale-to-width-down/1000?cb=20190506070248",
+
+  "리장 타워": WIKI_IMAGE_BASE + "3/3e/Festive_Lijiang_Tower.png/revision/latest/scale-to-width-down/1000?cb=20190415005045",
+
+  "사모아": WIKI_IMAGE_BASE + "f/f7/Samoa_downtown.jpeg/revision/latest/scale-to-width-down/1000?cb=20250624195403",
+
+  "남극 반도": WIKI_IMAGE_BASE + "b/b1/New_Antarctic_Peninsula.webp/revision/latest?cb=20260718185125",
+
+  "66번 국도": WIKI_IMAGE_BASE + "d/d1/Advertising_for_The_Panorama_Diner.png/revision/latest/scale-to-width-down/1000?cb=20220821163311",
+
+  "파라이수": WIKI_IMAGE_BASE + "6/69/OW2_ClubeSinestesia.png/revision/latest/scale-to-width-down/1000?cb=20240113020236",
+
+  "이스페란사": WIKI_IMAGE_BASE + "f/f5/PortugalPush.jpg/revision/latest/scale-to-width-down/1000?cb=20220926215956",
+
+  "루나사피": WIKI_IMAGE_BASE + "0/07/Runasapi_2.jpg/revision/latest/scale-to-width-down/1000?cb=20240623180847",
+
+  "뉴 정크 시티": WIKI_IMAGE_BASE + "8/80/New_Junk_City.png/revision/latest/scale-to-width-down/1000?cb=20230911160933",
+
+  "아틀리스": WIKI_IMAGE_BASE + "0/08/Aatlis_003-small.png/revision/latest/scale-to-width-down/1000?cb=20250622114137",
+
+  // 이미지 준비 중
+  "네팔": "",
+  "샴발리 수도원": "",
+  "그림스뵈튼": "",
+  "네온 교차로": "",
+  "수라바사": ""
+};
+
+// 기존 전적의 정크타운 표기 호환
+mapImages["정크타운"] = mapImages["쓰레기촌"];
 
 
 // ========================================
