@@ -3,21 +3,12 @@
 // 01. 기본 데이터 및 저장
 // ========================================
 
-const STORAGE_KEY = "ow-record-v1";
-
 let db = {
   accounts: [],
   matches: [],
   initial: [],
   seasons: ["현재 시즌"]
 };
-
-try {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved) db = JSON.parse(saved);
-} catch (error) {
-  console.error("데이터 불러오기 실패", error);
-}
 
 let selectedAccount = db.accounts[0]?.id || "";
 let selectedSeason = db.seasons[0];
@@ -570,7 +561,7 @@ function renderAccounts() {
     </section>
   `;
 
-  document.getElementById("accountForm").onsubmit = e => {
+  document.getElementById("accountForm").onsubmit = async e => {
     e.preventDefault();
 
     const f = new FormData(e.target);
@@ -591,12 +582,14 @@ function renderAccounts() {
       type: f.get("type")
     };
 
-    db.accounts.push(account);
-    selectedAccount = account.id;
+   const success = await mutateDatabase(
+  () => addAccount(account)
+);
 
-    save();
-    renderAccounts();
-  };
+if (!success) return;
+
+selectedAccount = account.id;
+renderAccounts();
 }
 
 
@@ -772,7 +765,7 @@ function renderRecord(editId = null) {
   document.getElementById("addHero").onclick =
     () => addHeroRow();
 
-  form.onsubmit = e => {
+  form.onsubmit = async e => {
     e.preventDefault();
 
     const f = new FormData(form);
@@ -808,23 +801,18 @@ function renderRecord(editId = null) {
       heroes: playedHeroes
     };
 
-    if (old) {
-      db.matches = db.matches.map(m =>
-        m.id === old.id ? record : m
-      );
-    } else {
-      db.matches.push(record);
-    }
+    const success = await mutateDatabase(
+  () => saveMatch(record)
+);
 
-    selectedAccount = record.account;
-    selectedSeason = record.season;
-    selectedRole = "all";
+if (!success) return;
 
-    save();
+selectedAccount = record.account;
+selectedSeason = record.season;
+selectedRole = "all";
 
-    alert("전적이 저장되었습니다.");
-    navigate("dashboard");
-  };
+alert("전적이 저장되었습니다.");
+navigate("dashboard");
 }
 
 
