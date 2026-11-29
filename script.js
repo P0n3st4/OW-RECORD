@@ -1383,3 +1383,395 @@ function renderUsers() {
 
   drawUsers();
 }
+
+// ========================================
+// 19. 회원별 전적 열람
+// ========================================
+
+async function renderMember(userId) {
+  const member = sharedProfiles.find(
+    p => p.id === userId
+  );
+
+  if (!member) return;
+
+  content.innerHTML = `
+    <section class="panel">
+      전적 불러오는 중...
+    </section>
+  `;
+
+  let data;
+
+  try {
+    data = await loadMemberRecords(userId);
+  } catch (error) {
+    alert("전적 불러오기 실패: " + error.message);
+    renderUsers();
+    return;
+  }
+
+  if (currentPage !== "users") return;
+
+  let account = data.accounts[0]?.id || "";
+  let season = data.seasons[0];
+  let role = "all";
+
+  function drawMember() {
+    const games = data.matches.filter(m =>
+      m.account === account &&
+      m.season === season &&
+      (role === "all" || m.role === role)
+    ).sort((a, b) =>
+      a.date.localeCompare(b.date) ||
+      a.created - b.created
+    );
+
+    const initial = data.initial.filter(m =>
+      m.account === account &&
+      m.season === season &&
+      (role === "all" || m.role === role)
+    );
+
+    const total = {
+      win: 0,
+      loss: 0,
+      draw: 0
+    };
+
+    games.forEach(m => total[m.result]++);
+
+    initial.filter(m => m.kind === "overall")
+      .forEach(m => {
+        total.win += m.win;
+        total.loss += m.loss;
+        total.draw += m.draw;
+      });
+
+    const count =
+      total.win + total.loss + total.draw;
+
+    let currentWin = 0;
+    let currentLoss = 0;
+    let bestWin = 0;
+    let bestLoss = 0;
+
+    games.forEach(m => {
+      currentWin = m.result === "win"
+        ? currentWin + 1 : 0;
+
+      currentLoss = m.result === "loss"
+        ? currentLoss + 1 : 0;
+
+      bestWin = Math.max(bestWin, currentWin);
+      bestLoss = Math.max(bestLoss, currentLoss);
+    });
+
+    function memberStats(kind) {
+      const stats = Object.create(null);
+
+      function add(name, result, amount) {
+        if (!stats[name]) {
+          stats[name] = {
+            win: 0,
+            loss: 0,
+            draw: 0
+          };
+        }
+
+        stats[name][result] += amount;
+      }
+
+      games.forEach(m => {
+        if (kind === "map") {
+          add(m.map, m.result, 1);
+        } else {
+          const time = m.heroes.reduce(
+            (sum, h) => sum + h.time, 0
+          );
+
+          if (time > 0) {
+            m.heroes.forEach(h => {
+              add(h.name, m.result, h.time / time);
+            });
+          }
+        }
+      });
+
+      initial.filter(m => m.kind === kind)
+        .forEach(m => {
+          add(m.name, "win", m.win);
+          add(m.name, "loss", m.loss);
+          add(m.name, "draw", m.draw);
+        });
+
+      return Object.entries(stats)
+        .sort((a, b) =>
+          (b[1].win + b[1].loss + b[1].draw) -
+          (a[1].win + a[1].loss + a[1].draw)
+        )
+        .map(([name, s]) => {
+          const sum = s.win + s.loss + s.draw;
+
+          return `
+            <div class="stat-row">
+              <div class="stat-info">
+                <strong>${esc(name)}</strong>
+                <small>
+                  ${num(s.win)}승
+                  ${num(s.loss)}패
+                  ${num(s.draw)}무
+                </small>
+              </div>
+
+              <div class="stat-progress">
+                <div class="win"
+                  style="width:${sum ? s.win / sum * 100 : 0}%">
+                </div>
+                <div class="loss"
+                  style="width:${sum ? s.loss / sum * 100 : 0}%">
+                </div>
+              </div>
+
+              <strong class="stat-percent">
+                ${percent(s.win, s.loss)}
+              </strong>
+            </div>
+          `;
+        }).join("") || `
+          <div class="empty-state">
+            등록된 전적이 없습니다.
+          </div>
+        `;
+    }
+
+    const recent = games.slice(-20);
+
+    content.innerHTML = `
+      <section class="page-heading">
+        <div>
+          <span class="eyebrow">
+            MEMBER PROFILE
+          </span>
+          <h2>${esc(member.nickname)}님의 전적</h2>
+          <p>회원 전적 열람 · 읽기 전용</p>
+        </div>
+
+        <button id="backToUsers">
+          ← 전체 이용자
+        </button>
+      </section>
+
+      <section class="panel">
+        <div class="filters">
+          <select id="memberAccount">
+            ${data.accounts.map(a => `
+              <option value="${esc(a.id)}"
+                ${a.id === account ? "selected" : ""}>
+                ${esc(a.name)} (${esc(a.type)})
+              </option>
+            `).join("") || `
+              <option value="">등록 계정 없음</option>
+            `}
+          </select>
+
+          <select id="memberSeason">
+            ${data.seasons.map(s => `
+              <option value="${esc(s)}"
+                ${s === season ? "selected" : ""}>
+                ${esc(s)}
+              </option>
+            `).join("")}
+          </select>
+        </div>
+      </section>
+
+      <div class="role-tabs">
+        ${Object.entries(roles).map(([key, name]) => `
+          <button
+            class="role-tab ${key === role ? "active" : ""}"
+            data-member-role="${key}">
+            ${name}
+          </button>
+        `).join("")}
+      </div>
+
+      <section class="stats-grid">
+        <article class="stat-card">
+          <span>WIN RATE</span>
+          <h3 class="accent">
+            ${percent(total.win, total.loss)}
+          </h3>
+          <small>시즌 승률</small>
+        </article>
+
+        <article class="stat-card">
+          <span>TOTAL GAMES</span>
+          <h3>${count}</h3>
+          <small>전체 경기</small>
+        </article>
+
+        <article class="stat-card">
+          <span>VICTORIES</span>
+          <h3 class="win">${total.win}</h3>
+          <small>승리</small>
+        </article>
+
+        <article class="stat-card">
+          <span>DEFEATS</span>
+          <h3 class="loss">${total.loss}</h3>
+          <small>패배</small>
+        </article>
+
+        <article class="stat-card">
+          <span>DRAWS</span>
+          <h3>${total.draw}</h3>
+          <small>무승부</small>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <h3>시즌 승패 비율</h3>
+        </div>
+
+        <div class="winrate-bar">
+          <div style="background:var(--win);
+            width:${count ? total.win / count * 100 : 0}%">
+          </div>
+          <div style="background:var(--loss);
+            width:${count ? total.loss / count * 100 : 0}%">
+          </div>
+          <div style="background:var(--draw);
+            width:${count ? total.draw / count * 100 : 0}%">
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <h3>최근 20경기</h3>
+        </div>
+
+        <div class="recent-games">
+          ${Array.from(
+            { length: 20 - recent.length },
+            () => '<div class="recent-game empty"></div>'
+          ).join("")}
+
+          ${recent.map(m => `
+            <div class="recent-game ${m.result}"
+              title="${esc(m.map)}">
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="bar-labels">
+          <span>이전 경기</span>
+          <span>최근 경기</span>
+        </div>
+      </section>
+
+      <section class="streak-grid">
+        <article class="panel">
+          <span>현재 연승 / 연패</span>
+          <h3>
+            ${currentWin
+              ? currentWin + "연승"
+              : currentLoss
+                ? currentLoss + "연패"
+                : "0"}
+          </h3>
+        </article>
+
+        <article class="panel">
+          <span>시즌 최고 연승</span>
+          <h3 class="win">${bestWin}</h3>
+        </article>
+
+        <article class="panel">
+          <span>시즌 최고 연패</span>
+          <h3 class="loss">${bestLoss}</h3>
+        </article>
+      </section>
+
+      <section class="detail-grid">
+        <article class="panel">
+          <div class="panel-heading">
+            <h3>영웅별 승률</h3>
+          </div>
+          ${memberStats("hero")}
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <h3>맵별 승률</h3>
+          </div>
+          ${memberStats("map")}
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <h3>경기 기록</h3>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>날짜</th>
+                <th>결과</th>
+                <th>포지션</th>
+                <th>맵</th>
+                <th>플레이 영웅</th>
+                <th>경기 시간</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${historyRows([...games].reverse(), false)}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    `;
+
+    document.getElementById("backToUsers")
+      .onclick = renderUsers;
+
+    document.getElementById("memberAccount")
+      .onchange = e => {
+        account = e.target.value;
+        drawMember();
+      };
+
+    document.getElementById("memberSeason")
+      .onchange = e => {
+        season = e.target.value;
+        drawMember();
+      };
+
+    content.querySelectorAll("[data-member-role]")
+      .forEach(button => {
+        button.onclick = () => {
+          role = button.dataset.memberRole;
+          drawMember();
+        };
+      });
+  }
+
+  drawMember();
+}
+
+
+// ========================================
+// 20. 회원 전적 보기 버튼 연결
+// ========================================
+
+document.addEventListener("click", e => {
+  const button = e.target.closest("[data-member]");
+
+  if (!button) return;
+
+  renderMember(button.dataset.member);
+});
