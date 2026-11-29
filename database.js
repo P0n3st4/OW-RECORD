@@ -279,3 +279,80 @@ document.addEventListener(
     }
   }
 );
+
+
+// ========================================
+// 08. 다른 회원의 전적 불러오기
+// ========================================
+
+async function loadMemberRecords(userId) {
+  const accounts = sharedAccounts.filter(
+    a => a.user_id === userId
+  );
+
+  const ids = accounts.map(a => a.id);
+
+  const memberData = {
+    accounts: accounts,
+    matches: [],
+    initial: [],
+    seasons: [...db.seasons]
+  };
+
+  if (!ids.length) return memberData;
+
+  const [matchRows, heroRows, initialRows] =
+    await Promise.all([
+      readAll("matches"),
+      readAll("match_heroes"),
+      readAll("initial_records")
+    ]);
+
+  const seasonNames = new Map(
+    [...seasonIds].map(([name, id]) => [id, name])
+  );
+
+  const accountIds = new Set(ids);
+  const grouped = new Map();
+
+  for (const h of heroRows) {
+    if (!grouped.has(h.match_id)) {
+      grouped.set(h.match_id, []);
+    }
+
+    grouped.get(h.match_id).push({
+      name: h.hero,
+      time: Number(h.play_time)
+    });
+  }
+
+  memberData.matches = matchRows
+    .filter(m => accountIds.has(m.account_id))
+    .map(m => ({
+      id: m.id,
+      account: m.account_id,
+      season: seasonNames.get(m.season_id),
+      date: localTimestamp(m.played_at),
+      created: Date.parse(m.created_at),
+      role: m.role,
+      result: m.result,
+      map: m.map,
+      heroes: grouped.get(m.id) || []
+    }));
+
+  memberData.initial = initialRows
+    .filter(m => accountIds.has(m.account_id))
+    .map(m => ({
+      id: m.id,
+      account: m.account_id,
+      season: seasonNames.get(m.season_id),
+      role: m.role,
+      kind: m.kind,
+      name: m.name,
+      win: Number(m.win),
+      loss: Number(m.loss),
+      draw: Number(m.draw)
+    }));
+
+  return memberData;
+}
