@@ -879,10 +879,17 @@ async function renderMemberProfile(userId) {
         <div class="member-result-summary">
           <span class="win">${recentWin}승</span>
           <span class="loss">${recentLoss}패</span>
-          <span class="draw">${recentDraw}무</span>
+                    <span class="draw">${recentDraw}무</span>
         </div>
 
       </section>
+
+      <button
+        class="primary-button member-details-button"
+        data-member-details="${esc(userId)}"
+      >
+        상세 전적 보기
+      </button>
 
     `;
 
