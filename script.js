@@ -1,0 +1,1339 @@
+
+// ========================================
+// 01. 기본 데이터 및 저장
+// ========================================
+
+const STORAGE_KEY = "ow-record-v1";
+
+let db = {
+  accounts: [],
+  matches: [],
+  initial: [],
+  seasons: ["현재 시즌"]
+};
+
+try {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) db = JSON.parse(saved);
+} catch (error) {
+  console.error("데이터 불러오기 실패", error);
+}
+
+let selectedAccount = db.accounts[0]?.id || "";
+let selectedSeason = db.seasons[0];
+let selectedRole = "all";
+let currentPage = "dashboard";
+
+const content = document.getElementById("content");
+const dashboardHTML = content.innerHTML;
+
+const roles = {
+  all: "전체",
+  tank: "돌격",
+  damage: "공격",
+  support: "지원"
+};
+
+const results = {
+  win: "승리",
+  loss: "패배",
+  draw: "무승부"
+};
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+}
+
+function uid() {
+  return crypto.randomUUID();
+}
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
+}
+
+function setText(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value;
+}
+
+function percent(w, l) {
+  return w + l > 0
+    ? (w / (w + l) * 100).toFixed(1) + "%"
+    : "--%";
+}
+
+function num(value) {
+  return Number(Number(value).toFixed(2));
+}
+
+
+// ========================================
+// 02. 영웅 및 맵 목록
+// ========================================
+
+// 직접 추가 입력도 가능하도록 구성
+
+const heroes = {
+  tank: [
+    "D.Va", "둠피스트", "라마트라",
+    "라인하르트", "레킹볼", "로드호그",
+    "마우가", "시그마", "오리사",
+    "윈스턴", "자리야", "정커퀸", "해저드"
+  ],
+
+  damage: [
+    "겐지", "리퍼", "메이", "바스티온",
+    "벤처", "소전", "솔저: 76", "솜브라",
+    "시메트라", "애쉬", "에코", "위도우메이커",
+    "정크랫", "캐서디", "토르비욘",
+    "트레이서", "파라", "한조", "프레야"
+  ],
+
+  support: [
+    "루시우", "라이프위버", "메르시",
+    "모이라", "바티스트", "브리기테",
+    "아나", "일리아리", "젠야타",
+    "주노", "키리코", "우양"
+  ]
+};
+
+const maps = [
+  "왕의 길", "눔바니", "아이헨발데",
+  "할리우드", "미드타운", "블리자드 월드",
+  "파라이수", "도라도", "66번 국도",
+  "감시 기지: 지브롤터", "리알토",
+  "하바나", "서킷 로얄", "샴발리 수도원",
+  "정크타운", "일리오스", "리장 타워",
+  "네팔", "오아시스", "부산", "남극 반도",
+  "사모아", "콜로세오", "뉴 퀸 스트리트",
+  "이스페란사", "루나사피", "수라바사",
+  "뉴 정크 시티", "하나오카", "아누비스의 왕좌",
+  "아틀리스"
+];
+
+function options(list) {
+  return list.map(x =>
+    `<option value="${esc(x)}">${esc(x)}</option>`
+  ).join("");
+}
+
+function accountOptions() {
+  return db.accounts.map(a => `
+    <option value="${esc(a.id)}"
+      ${a.id === selectedAccount ? "selected" : ""}>
+      ${esc(a.name)} · ${esc(a.type)}
+    </option>
+  `).join("");
+}
+
+function seasonOptions() {
+  return db.seasons.map(s => `
+    <option value="${esc(s)}"
+      ${s === selectedSeason ? "selected" : ""}>
+      ${esc(s)}
+    </option>
+  `).join("");
+}
+
+
+// ========================================
+// 03. 다크 / 라이트 모드
+// ========================================
+
+const themeButton = document.getElementById("themeToggle");
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+
+  themeButton.textContent = theme === "dark"
+    ? "☀ 라이트 모드"
+    : "☾ 다크 모드";
+
+  localStorage.setItem("ow-record-theme", theme);
+}
+
+applyTheme(
+  localStorage.getItem("ow-record-theme") || "dark"
+);
+
+themeButton.addEventListener("click", () => {
+  applyTheme(
+    document.documentElement.dataset.theme === "dark"
+      ? "light"
+      : "dark"
+  );
+});
+
+
+// ========================================
+// 04. 전적 필터 및 승률 계산
+// ========================================
+
+function matches() {
+  return db.matches.filter(m =>
+    m.account === selectedAccount &&
+    m.season === selectedSeason &&
+    (selectedRole === "all" || m.role === selectedRole)
+  ).sort((a, b) =>
+    a.date.localeCompare(b.date) ||
+    a.created - b.created
+  );
+}
+
+function initialRecords() {
+  return db.initial.filter(m =>
+    m.account === selectedAccount &&
+    m.season === selectedSeason &&
+    (selectedRole === "all" || m.role === selectedRole)
+  );
+}
+
+function totals(list) {
+  const t = { win: 0, loss: 0, draw: 0 };
+
+  list.forEach(m => t[m.result]++);
+
+  return t;
+}
+
+function overallTotals() {
+  const t = totals(matches());
+
+  initialRecords()
+    .filter(m => m.kind === "overall")
+    .forEach(m => {
+      t.win += m.win;
+      t.loss += m.loss;
+      t.draw += m.draw;
+    });
+
+  return t;
+}
+
+function groupStats(kind) {
+  const stats = {};
+
+  function add(name, result, amount) {
+    if (!stats[name]) {
+      stats[name] = { win: 0, loss: 0, draw: 0 };
+    }
+
+    stats[name][result] += amount;
+  }
+
+  matches().forEach(m => {
+    if (kind === "map") {
+      add(m.map, m.result, 1);
+    } else {
+      const totalTime = m.heroes.reduce(
+        (sum, h) => sum + h.time, 0
+      );
+
+      m.heroes.forEach(h => {
+        add(h.name, m.result, h.time / totalTime);
+      });
+    }
+  });
+
+  initialRecords()
+    .filter(m => m.kind === kind)
+    .forEach(m => {
+      add(m.name, "win", m.win);
+      add(m.name, "loss", m.loss);
+      add(m.name, "draw", m.draw);
+    });
+
+  return Object.entries(stats).sort((a, b) =>
+    (b[1].win + b[1].loss + b[1].draw) -
+    (a[1].win + a[1].loss + a[1].draw)
+  );
+}
+
+
+// ========================================
+// 05. 연승 및 연패 계산
+// ========================================
+
+function streaks(list) {
+  let last = "";
+  let count = 0;
+  let bestWin = 0;
+  let bestLoss = 0;
+
+  list.forEach(m => {
+    if (m.result === "draw") {
+      last = "";
+      count = 0;
+      return;
+    }
+
+    if (last === m.result) {
+      count++;
+    } else {
+      last = m.result;
+      count = 1;
+    }
+
+    if (last === "win") {
+      bestWin = Math.max(bestWin, count);
+    }
+
+    if (last === "loss") {
+      bestLoss = Math.max(bestLoss, count);
+    }
+  });
+
+  return {
+    current: count
+      ? count + (last === "win" ? "연승" : "연패")
+      : "기록 없음",
+
+    bestWin,
+    bestLoss
+  };
+}
+
+
+// ========================================
+// 06. 공통 필터
+// ========================================
+
+function filterHTML() {
+  return `
+    <div class="filters" style="flex-wrap:wrap">
+      <select id="accountSelect">
+        <option value="">계정 선택</option>
+        ${accountOptions()}
+      </select>
+
+      <select id="seasonSelect">
+        ${seasonOptions()}
+      </select>
+    </div>
+
+    <div class="role-tabs" style="margin-top:15px">
+      ${Object.entries(roles).map(([id, name]) => `
+        <button class="role-tab
+          ${selectedRole === id ? "active" : ""}"
+          data-role="${id}">${name}</button>
+      `).join("")}
+    </div>
+  `;
+}
+
+function heading(title, description) {
+  return `
+    <section class="page-heading">
+      <div>
+        <span class="eyebrow">OW RECORD</span>
+        <h2>${title}</h2>
+        <p>${description}</p>
+      </div>
+    </section>
+  `;
+}
+
+
+// ========================================
+// 07. 영웅 및 맵 통계 출력
+// ========================================
+
+function statHTML(kind, limit = Infinity) {
+  const list = groupStats(kind).slice(0, limit);
+
+  if (!list.length) {
+    return `<div class="empty-state">
+      등록된 전적이 없습니다.
+    </div>`;
+  }
+
+  return list.map(([name, t]) => {
+    const total = t.win + t.loss + t.draw;
+
+    return `
+      <div class="stat-row">
+        <div class="stat-info">
+          <div class="stat-name">${esc(name)}</div>
+
+          <div class="stat-progress">
+            <div class="win"
+              style="width:${total ? t.win / total * 100 : 0}%">
+            </div>
+
+            <div class="loss"
+              style="width:${total ? t.loss / total * 100 : 0}%">
+            </div>
+          </div>
+
+          <small style="color:var(--muted)">
+            ${num(t.win)}승 · ${num(t.loss)}패
+            · ${num(t.draw)}무
+          </small>
+        </div>
+
+        <div class="stat-percent">
+          ${percent(t.win, t.loss)}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+
+// ========================================
+// 08. 경기 기록 테이블
+// ========================================
+
+function historyRows(list, editable = false) {
+  if (!list.length) {
+    return `<tr><td colspan="${editable ? 7 : 6}"
+      class="empty-state">
+      아직 등록된 경기가 없습니다.
+    </td></tr>`;
+  }
+
+  return list.map(m => `
+    <tr>
+      <td>${esc(m.date.replace("T", " "))}</td>
+
+      <td class="${m.result}">
+        ${results[m.result]}
+      </td>
+
+      <td>${roles[m.role]}</td>
+      <td>${esc(m.map)}</td>
+
+      <td>${m.heroes.map(h =>
+        esc(h.name)
+      ).join(", ")}</td>
+
+      <td>${num(m.heroes.reduce(
+        (sum, h) => sum + h.time, 0
+      ))}분</td>
+
+      ${editable ? `
+        <td>
+          <button data-edit="${esc(m.id)}">수정</button>
+          <button class="danger-button"
+            data-delete="${esc(m.id)}">삭제</button>
+        </td>
+      ` : ""}
+    </tr>
+  `).join("");
+}
+
+
+// ========================================
+// 09. 대시보드
+// ========================================
+
+function renderDashboard() {
+  content.innerHTML = dashboardHTML;
+
+  const accountSelect =
+    document.getElementById("accountSelect");
+
+  accountSelect.innerHTML =
+    `<option value="">계정 선택</option>` +
+    accountOptions();
+
+  accountSelect.value = selectedAccount;
+
+  document.getElementById("seasonSelect").innerHTML =
+    seasonOptions();
+
+  document.querySelectorAll(".role-tab").forEach(b => {
+    b.classList.toggle(
+      "active", b.dataset.role === selectedRole
+    );
+  });
+
+  const list = matches();
+  const t = overallTotals();
+  const total = t.win + t.loss + t.draw;
+
+  setText("winRate", percent(t.win, t.loss));
+  setText("totalGames", total);
+  setText("totalWins", t.win);
+  setText("totalLosses", t.loss);
+  setText("totalDraws", t.draw);
+
+  ["win", "loss", "draw"].forEach(r => {
+    document.getElementById(r + "Bar").style.width =
+      (total ? t[r] / total * 100 : 0) + "%";
+  });
+
+  const recent = list.slice(-20);
+  const rt = totals(recent);
+
+  setText(
+    "recentSummary",
+    `${rt.win}승 ${rt.loss}패 ${rt.draw}무`
+  );
+
+  document.getElementById("recentGames").innerHTML =
+    Array.from({ length: 20 - recent.length }, () =>
+      `<div class="recent-game empty">-</div>`
+    ).join("") +
+
+    recent.map(m => `
+      <div class="recent-game ${m.result}"
+        title="${esc(m.map)}">
+        ${m.result === "win" ? "W" :
+          m.result === "loss" ? "L" : "D"}
+      </div>
+    `).join("");
+
+  const s = streaks(list);
+
+  setText("currentStreak", s.current);
+  setText("bestWinStreak", s.bestWin + "연승");
+  setText("bestLossStreak", s.bestLoss + "연패");
+
+  ["hero", "map"].forEach(kind => {
+    const el = document.getElementById(kind + "Stats");
+    el.classList.remove("empty-state");
+    el.innerHTML = statHTML(kind, 5);
+  });
+
+  document.getElementById("matchHistory").innerHTML =
+    historyRows([...list].reverse().slice(0, 10));
+}
+
+
+// ========================================
+// 10. 계정 관리
+// ========================================
+
+function renderAccounts() {
+  content.innerHTML = heading(
+    "계정 관리",
+    "본계정 및 부계정을 등록하세요."
+  ) + `
+    <section class="panel">
+      <h3>오버워치 계정 추가</h3>
+
+      <form id="accountForm" style="margin-top:20px">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>배틀태그</label>
+            <input name="name"
+              placeholder="닉네임#1234"
+              maxlength="50" required>
+          </div>
+
+          <div class="form-group">
+            <label>계정 유형</label>
+            <select name="type">
+              <option>본계정</option>
+              <option>부계정</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="primary-button"
+          style="margin-top:20px">
+          + 계정 등록
+        </button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h3>등록된 계정</h3>
+
+      ${db.accounts.map(a => `
+        <div class="stat-row">
+          <div class="stat-info">
+            <strong>${esc(a.name)}</strong>
+            <small>${esc(a.type)}</small>
+          </div>
+
+          <button data-select-account="${esc(a.id)}">
+            전적 보기
+          </button>
+
+          <button class="danger-button"
+            data-delete-account="${esc(a.id)}">
+            삭제
+          </button>
+        </div>
+      `).join("") || `
+        <div class="empty-state">등록된 계정이 없습니다.</div>
+      `}
+    </section>
+  `;
+
+  document.getElementById("accountForm").onsubmit = e => {
+    e.preventDefault();
+
+    const f = new FormData(e.target);
+    const name = f.get("name").trim();
+
+    if (!name) return;
+
+    if (db.accounts.some(a =>
+      a.name.toLowerCase() === name.toLowerCase()
+    )) {
+      alert("이미 등록된 계정입니다.");
+      return;
+    }
+
+    const account = {
+      id: uid(),
+      name,
+      type: f.get("type")
+    };
+
+    db.accounts.push(account);
+    selectedAccount = account.id;
+
+    save();
+    renderAccounts();
+  };
+}
+
+
+// ========================================
+// 11. 경기 전적 입력 및 수정
+// ========================================
+
+function localDate() {
+  const now = new Date();
+  now.setMinutes(
+    now.getMinutes() - now.getTimezoneOffset()
+  );
+
+  return now.toISOString().slice(0, 16);
+}
+
+function renderRecord(editId = null) {
+  if (!db.accounts.length) {
+    content.innerHTML = heading(
+      "전적 등록", "먼저 계정을 등록하세요."
+    ) + `
+      <section class="panel">
+        <button data-page="accounts"
+          class="primary-button">계정 등록하기</button>
+      </section>
+    `;
+    return;
+  }
+
+  const old = db.matches.find(m => m.id === editId);
+
+  content.innerHTML = heading(
+    old ? "전적 수정" : "전적 등록",
+    "역할 고정 경쟁전의 경기 결과를 입력하세요."
+  ) + `
+    <section class="panel">
+      <form id="matchForm">
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>계정</label>
+            <select name="account" required>
+              ${accountOptions()}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>시즌</label>
+            <select name="season">
+              ${seasonOptions()}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>경기 날짜 및 시간</label>
+            <input type="datetime-local" name="date"
+              value="${esc(old?.date || localDate())}"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label>포지션</label>
+            <select name="role" id="recordRole">
+              <option value="tank">돌격</option>
+              <option value="damage">공격</option>
+              <option value="support">지원</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>경기 결과</label>
+            <select name="result">
+              <option value="win">승리</option>
+              <option value="loss">패배</option>
+              <option value="draw">무승부</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>맵 이름</label>
+            <input name="map" list="mapList"
+              value="${esc(old?.map || "")}"
+              placeholder="맵 검색 또는 직접 입력"
+              required>
+
+            <datalist id="mapList">
+              ${options(maps)}
+            </datalist>
+          </div>
+
+        </div>
+
+        <h3 style="margin-top:25px">플레이 영웅</h3>
+
+        <p style="color:var(--muted);margin:10px 0">
+          각 영웅의 플레이 시간을 분 단위로 입력하세요.
+          예: 6분 30초 = 6.5
+        </p>
+
+        <datalist id="heroList"></datalist>
+
+        <div id="heroInputs"></div>
+
+        <button type="button" id="addHero"
+          style="margin-top:10px">
+          + 영웅 추가
+        </button>
+
+        <div style="margin-top:25px">
+          <button class="primary-button">
+            ${old ? "수정 내용 저장" : "전적 저장"}
+          </button>
+        </div>
+      </form>
+    </section>
+  `;
+
+  const form = document.getElementById("matchForm");
+
+  form.elements.account.value =
+    old?.account || selectedAccount || db.accounts[0].id;
+
+  form.elements.season.value =
+    old?.season || selectedSeason;
+
+  form.elements.role.value =
+    old?.role ||
+    (selectedRole === "all" ? "support" : selectedRole);
+
+  form.elements.result.value = old?.result || "win";
+
+  function updateHeroList() {
+    document.getElementById("heroList").innerHTML =
+      options(heroes[form.elements.role.value] || []);
+  }
+
+  function addHeroRow(h = {}) {
+    const row = document.createElement("div");
+
+    row.className = "hero-input-row";
+
+    row.style.cssText =
+      "display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap";
+
+    row.innerHTML = `
+      <input name="hero" list="heroList"
+        placeholder="영웅 이름"
+        value="${esc(h.name || "")}"
+        style="flex:1" required>
+
+      <input name="time" type="number"
+        min="0.01" step="0.01"
+        placeholder="플레이 시간(분)"
+        value="${esc(h.time || "")}" required>
+
+      <button type="button"
+        class="danger-button">삭제</button>
+    `;
+
+    row.querySelector("button").onclick = () => {
+      row.remove();
+    };
+
+    document.getElementById("heroInputs").append(row);
+  }
+
+  updateHeroList();
+
+  form.elements.role.onchange = updateHeroList;
+
+  (old?.heroes || [{}]).forEach(addHeroRow);
+
+  document.getElementById("addHero").onclick =
+    () => addHeroRow();
+
+  form.onsubmit = e => {
+    e.preventDefault();
+
+    const f = new FormData(form);
+    const names = f.getAll("hero");
+    const times = f.getAll("time");
+
+    if (!names.length) {
+      alert("영웅을 한 명 이상 등록하세요.");
+      return;
+    }
+
+    const playedHeroes = names.map((name, i) => ({
+      name: name.trim(),
+      time: Number(times[i])
+    }));
+
+    if (playedHeroes.some(h =>
+      !h.name || !Number.isFinite(h.time) || h.time <= 0
+    )) {
+      alert("영웅 이름과 플레이 시간을 확인하세요.");
+      return;
+    }
+
+    const record = {
+      id: old?.id || uid(),
+      created: old?.created || Date.now(),
+      account: f.get("account"),
+      season: f.get("season"),
+      date: f.get("date"),
+      role: f.get("role"),
+      result: f.get("result"),
+      map: f.get("map").trim(),
+      heroes: playedHeroes
+    };
+
+    if (old) {
+      db.matches = db.matches.map(m =>
+        m.id === old.id ? record : m
+      );
+    } else {
+      db.matches.push(record);
+    }
+
+    selectedAccount = record.account;
+    selectedSeason = record.season;
+    selectedRole = "all";
+
+    save();
+
+    alert("전적이 저장되었습니다.");
+    navigate("dashboard");
+  };
+}
+
+
+// ========================================
+// 12. 기존 시즌 전적 등록
+// ========================================
+
+function renderInitial() {
+  if (!db.accounts.length) {
+    content.innerHTML = heading(
+      "기존 전적 등록", "먼저 계정을 등록하세요."
+    ) + `
+      <button data-page="accounts">계정 등록하기</button>
+    `;
+    return;
+  }
+
+  content.innerHTML = heading(
+    "기존 시즌 전적 등록",
+    "사이트 이용 이전의 누적 전적을 추가합니다."
+  ) + `
+    <section class="panel">
+
+      <p style="color:var(--muted);margin-bottom:20px">
+        전체 전적, 영웅별 전적, 맵별 전적은
+        각각 독립적으로 집계됩니다.
+        사이트에 이미 입력한 경기는 중복 등록하지 마세요.
+      </p>
+
+      <form id="initialForm">
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>계정</label>
+            <select name="account" required>
+              ${accountOptions()}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>시즌</label>
+            <select name="season">
+              ${seasonOptions()}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>포지션</label>
+            <select name="role">
+              <option value="tank">돌격</option>
+              <option value="damage">공격</option>
+              <option value="support">지원</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>등록 유형</label>
+            <select name="kind" id="initialKind">
+              <option value="overall">전체 전적</option>
+              <option value="hero">영웅별 전적</option>
+              <option value="map">맵별 전적</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="initialName"
+            style="display:none">
+            <label>영웅 또는 맵 이름</label>
+            <input name="name">
+          </div>
+
+          <div class="form-group">
+            <label>승리 횟수</label>
+            <input name="win" type="number"
+              min="0" step="any" value="0" required>
+          </div>
+
+          <div class="form-group">
+            <label>패배 횟수</label>
+            <input name="loss" type="number"
+              min="0" step="any" value="0" required>
+          </div>
+
+          <div class="form-group">
+            <label>무승부 횟수</label>
+            <input name="draw" type="number"
+              min="0" step="any" value="0" required>
+          </div>
+
+        </div>
+
+        <button class="primary-button"
+          style="margin-top:20px">
+          기존 전적 저장
+        </button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h3>등록된 기존 전적</h3>
+
+      ${db.initial.map(m => `
+        <div class="stat-row">
+          <div class="stat-info">
+            <strong>
+              ${esc(m.name || "전체 전적")}
+            </strong>
+
+            <div style="color:var(--muted)">
+              ${esc(db.accounts.find(a =>
+                a.id === m.account
+              )?.name || "")}
+              · ${esc(m.season)} · ${roles[m.role]}
+            </div>
+
+            ${m.win}승 ${m.loss}패 ${m.draw}무
+          </div>
+
+          <button class="danger-button"
+            data-delete-initial="${esc(m.id)}">
+            삭제
+          </button>
+        </div>
+      `).join("") || `
+        <div class="empty-state">등록된 기록이 없습니다.</div>
+      `}
+    </section>
+  `;
+
+  const form = document.getElementById("initialForm");
+
+  document.getElementById("initialKind").onchange = e => {
+    const show = e.target.value !== "overall";
+
+    document.getElementById("initialName").style.display =
+      show ? "flex" : "none";
+
+    form.elements.name.required = show;
+  };
+
+  form.onsubmit = e => {
+    e.preventDefault();
+
+    const f = new FormData(form);
+
+    const record = {
+      id: uid(),
+      account: f.get("account"),
+      season: f.get("season"),
+      role: f.get("role"),
+      kind: f.get("kind"),
+      name: f.get("kind") === "overall"
+        ? "" : f.get("name").trim(),
+      win: Number(f.get("win")),
+      loss: Number(f.get("loss")),
+      draw: Number(f.get("draw"))
+    };
+
+    if (record.kind !== "overall" && !record.name) {
+      alert("영웅 또는 맵 이름을 입력하세요.");
+      return;
+    }
+
+    if (record.kind !== "hero" &&
+      [record.win, record.loss, record.draw]
+        .some(n => !Number.isInteger(n))) {
+      alert("전체 및 맵 전적은 정수로 입력하세요.");
+      return;
+    }
+
+    const existing = db.initial.find(m =>
+      m.account === record.account &&
+      m.season === record.season &&
+      m.role === record.role &&
+      m.kind === record.kind &&
+      m.name === record.name
+    );
+
+    if (existing) {
+      if (!confirm("기존 누적 전적을 새 값으로 교체할까요?")) {
+        return;
+      }
+
+      db.initial = db.initial.filter(
+        m => m.id !== existing.id
+      );
+    }
+
+    db.initial.push(record);
+
+    selectedAccount = record.account;
+    selectedSeason = record.season;
+
+    save();
+    alert("기존 전적이 저장되었습니다.");
+    renderInitial();
+  };
+}
+
+
+// ========================================
+// 13. 전체 통계 및 경기 기록
+// ========================================
+
+function renderStats(kind) {
+  content.innerHTML = heading(
+    kind === "hero" ? "영웅별 통계" : "맵별 통계",
+    kind === "hero"
+      ? "플레이 시간 비례 승률"
+      : "맵별 경기 승률"
+  ) + filterHTML() + `
+    <section class="panel">
+      ${statHTML(kind)}
+    </section>
+  `;
+}
+
+function renderHistory() {
+  content.innerHTML = heading(
+    "경기 기록", "등록된 경기 전적을 확인하세요."
+  ) + filterHTML() + `
+    <section class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>날짜</th>
+              <th>결과</th>
+              <th>포지션</th>
+              <th>맵</th>
+              <th>영웅</th>
+              <th>플레이 시간</th>
+              <th>관리</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${historyRows(matches().reverse(), true)}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
+
+// ========================================
+// 14. 시즌 및 설정 관리
+// ========================================
+
+function renderSettings() {
+  content.innerHTML = heading(
+    "설정", "시즌 및 사이트 환경을 관리합니다."
+  ) + `
+    <section class="panel">
+      <h3>시즌 추가</h3>
+
+      <form id="seasonForm" style="margin-top:15px">
+        <input name="season"
+          placeholder="시즌 이름"
+          maxlength="50" required>
+
+        <button class="primary-button">추가</button>
+      </form>
+
+      ${db.seasons.map(s => `
+        <div class="stat-row">${esc(s)}</div>
+      `).join("")}
+    </section>
+
+    <section class="panel">
+      <h3>테마 설정</h3>
+
+      <div style="margin-top:15px">
+        <button id="darkMode">다크 모드</button>
+        <button id="lightMode">라이트 모드</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>데이터 백업</h3>
+
+      <p style="color:var(--muted);margin:10px 0">
+        현재 기록은 이 브라우저에 저장됩니다.
+      </p>
+
+      <button id="exportData">전적 백업 다운로드</button>
+    </section>
+  `;
+
+  document.getElementById("seasonForm").onsubmit = e => {
+    e.preventDefault();
+
+    const name = new FormData(e.target)
+      .get("season").trim();
+
+    if (!name) return;
+
+    if (db.seasons.includes(name)) {
+      alert("이미 존재하는 시즌입니다.");
+      return;
+    }
+
+    db.seasons.push(name);
+    selectedSeason = name;
+
+    save();
+    renderSettings();
+  };
+
+  document.getElementById("darkMode").onclick =
+    () => applyTheme("dark");
+
+  document.getElementById("lightMode").onclick =
+    () => applyTheme("light");
+
+  document.getElementById("exportData").onclick = () => {
+    const blob = new Blob(
+      [JSON.stringify(db, null, 2)],
+      { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "ow-record-backup.json";
+    a.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+}
+
+
+// ========================================
+// 15. 페이지 이동
+// ========================================
+
+const pageNames = {
+  dashboard: "DASHBOARD",
+  profile: "MY RECORD",
+  users: "USERS",
+  heroes: "HERO STATISTICS",
+  maps: "MAP STATISTICS",
+  history: "MATCH HISTORY",
+  record: "ADD MATCH",
+  initial: "INITIAL RECORD",
+  accounts: "ACCOUNTS",
+  settings: "SETTINGS"
+};
+
+function navigate(page) {
+  currentPage = page;
+
+  document.querySelector(".breadcrumb").textContent =
+    "OW RECORD / " + (pageNames[page] || "DASHBOARD");
+
+  document.querySelectorAll(".nav-item").forEach(b => {
+    b.classList.toggle("active", b.dataset.page === page);
+  });
+
+  switch (page) {
+    case "dashboard":
+    case "profile":
+      renderDashboard();
+      break;
+
+    case "accounts":
+      renderAccounts();
+      break;
+
+    case "record":
+      renderRecord();
+      break;
+
+    case "initial":
+      renderInitial();
+      break;
+
+    case "heroes":
+      renderStats("hero");
+      break;
+
+    case "maps":
+      renderStats("map");
+      break;
+
+    case "history":
+      renderHistory();
+      break;
+
+    case "settings":
+      renderSettings();
+      break;
+
+    case "users":
+      content.innerHTML = heading(
+        "전체 이용자", "회원 기능 연결 예정"
+      ) + `
+        <section class="panel empty-state">
+          데이터베이스 연결 후 이용할 수 있습니다.
+        </section>
+      `;
+      break;
+  }
+}
+
+
+// ========================================
+// 16. 버튼 및 필터 이벤트
+// ========================================
+
+document.addEventListener("click", e => {
+  const button = e.target.closest("button");
+
+  if (!button) return;
+
+  const d = button.dataset;
+
+  if (d.page) {
+    navigate(d.page);
+    window.scrollTo(0, 0);
+  }
+
+  if (d.role) {
+    selectedRole = d.role;
+    navigate(currentPage);
+  }
+
+  if (d.selectAccount) {
+    selectedAccount = d.selectAccount;
+    navigate("dashboard");
+  }
+
+  if (d.edit) {
+    currentPage = "record";
+    renderRecord(d.edit);
+    window.scrollTo(0, 0);
+  }
+
+  if (d.delete) {
+    if (!confirm("이 경기 기록을 삭제할까요?")) return;
+
+    db.matches = db.matches.filter(
+      m => m.id !== d.delete
+    );
+
+    save();
+    navigate("history");
+  }
+
+  if (d.deleteInitial) {
+    if (!confirm("기존 전적을 삭제할까요?")) return;
+
+    db.initial = db.initial.filter(
+      m => m.id !== d.deleteInitial
+    );
+
+    save();
+    renderInitial();
+  }
+
+  if (d.deleteAccount) {
+    if (!confirm(
+      "계정과 해당 계정의 모든 전적을 삭제할까요?"
+    )) return;
+
+    db.accounts = db.accounts.filter(
+      a => a.id !== d.deleteAccount
+    );
+
+    db.matches = db.matches.filter(
+      m => m.account !== d.deleteAccount
+    );
+
+    db.initial = db.initial.filter(
+      m => m.account !== d.deleteAccount
+    );
+
+    if (selectedAccount === d.deleteAccount) {
+      selectedAccount = db.accounts[0]?.id || "";
+    }
+
+    save();
+    renderAccounts();
+  }
+});
+
+document.addEventListener("change", e => {
+  if (e.target.id === "accountSelect") {
+    selectedAccount = e.target.value;
+    navigate(currentPage);
+  }
+
+  if (e.target.id === "seasonSelect") {
+    selectedSeason = e.target.value;
+    navigate(currentPage);
+  }
+});
+
+document.getElementById("loginButton").onclick = () => {
+  alert("로그인 기능은 데이터베이스 연결 후 활성화됩니다.");
+};
+
+
+// ========================================
+// 17. 사이트 이름 및 초기 실행
+// ========================================
+
+document.title = "OW RECORD";
+document.querySelector(".logo h1").textContent = "OW RECORD";
+
+navigate("dashboard");
