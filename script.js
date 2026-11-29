@@ -1198,6 +1198,7 @@ function navigate(page) {
 }
 
 
+
 // ========================================
 // 16. 버튼 및 필터 이벤트
 // ========================================
@@ -1231,32 +1232,27 @@ document.addEventListener("click", async e => {
   }
 
   if (d.delete) {
-  if (!confirm("이 경기 기록을 삭제할까요?")) return;
+    if (!confirm("이 경기 기록을 삭제할까요?")) return;
 
-  const success = await mutateDatabase(
-    () => removeRow("matches", d.delete)
-  );
+    const success = await mutateDatabase(
+      () => removeRow("matches", d.delete)
+    );
 
-  if (!success) return;
+    if (!success) return;
 
-  navigate("history");
-}
-
-if (!success) return;
-
-navigate("history");
+    navigate("history");
   }
 
   if (d.deleteInitial) {
     if (!confirm("기존 전적을 삭제할까요?")) return;
 
     const success = await mutateDatabase(
-  () => removeRow("initial_records", d.deleteInitial)
-);
+      () => removeRow("initial_records", d.deleteInitial)
+    );
 
-if (!success) return;
+    if (!success) return;
 
-renderInitial();
+    renderInitial();
   }
 
   if (d.deleteAccount) {
@@ -1265,12 +1261,12 @@ renderInitial();
     )) return;
 
     const success = await mutateDatabase(
-  () => removeRow("accounts", d.deleteAccount)
-);
+      () => removeRow("accounts", d.deleteAccount)
+    );
 
-if (!success) return;
+    if (!success) return;
 
-renderAccounts();
+    renderAccounts();
   }
 });
 
@@ -1286,9 +1282,6 @@ document.addEventListener("change", e => {
   }
 });
 
-document.getElementById("loginButton").onclick = () => {
-  alert("로그인 기능은 데이터베이스 연결 후 활성화됩니다.");
-};
 
 
 // ========================================
