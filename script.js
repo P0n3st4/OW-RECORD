@@ -387,35 +387,59 @@ function statHTML(kind, limit = Infinity) {
   return list.map(([name, t]) => {
     const total = t.win + t.loss + t.draw;
 
+    const image = kind === "hero"
+      ? getHeroImage(name)
+      : getMapImage(name);
+
+    const imageClass = kind === "hero"
+      ? "hero-image"
+      : "map-image small";
+
     return `
       <div class="stat-row">
-        <div class="stat-info">
-          <div class="stat-name">${esc(name)}</div>
 
-          <div class="stat-progress">
-            <div class="win"
-              style="width:${total ? t.win / total * 100 : 0}%">
+        <div class="hero-info" style="flex:1;min-width:0;">
+
+          ${image ? `
+            <img
+              src="${esc(image)}"
+              alt="${esc(name)}"
+              class="${imageClass}"
+              loading="lazy"
+              onerror="this.style.display='none'"
+            >
+          ` : ""}
+
+          <div class="stat-info" style="flex:1;min-width:0;">
+
+            <div class="stat-name">${esc(name)}</div>
+
+            <div class="stat-progress">
+              <div class="win"
+                style="width:${total ? t.win / total * 100 : 0}%">
+              </div>
+
+              <div class="loss"
+                style="width:${total ? t.loss / total * 100 : 0}%">
+              </div>
             </div>
 
-            <div class="loss"
-              style="width:${total ? t.loss / total * 100 : 0}%">
-            </div>
+            <small style="color:var(--muted)">
+              ${num(t.win)}승 · ${num(t.loss)}패
+              · ${num(t.draw)}무
+            </small>
+
           </div>
-
-          <small style="color:var(--muted)">
-            ${num(t.win)}승 · ${num(t.loss)}패
-            · ${num(t.draw)}무
-          </small>
         </div>
 
         <div class="stat-percent">
           ${percent(t.win, t.loss)}
         </div>
+
       </div>
     `;
   }).join("");
 }
-
 
 // ========================================
 // 08. 경기 기록 테이블
